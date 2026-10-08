@@ -1,10 +1,7 @@
-from sqlmodel import SQLModel, create_engine
-# from .models import *  # noqa: F401
-
-from sqlmodel import Field
-
 import uuid
 
+# from .models import *  # noqa: F401
+from sqlmodel import Field, SQLModel, create_engine
 
 postgresql_url = "postgresql+psycopg2://postgres:secretkey@localhost:5432/socialmediafast"
 
