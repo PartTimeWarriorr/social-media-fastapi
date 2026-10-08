@@ -4,7 +4,7 @@ from fastapi import Depends, HTTPException
 from fastapi.routing import APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 
-from ..auth import CurrentUserDep, Token, TokenData
+from ..auth import CurrentUserDep
 from ..dependencies import SessionDep
 from ..models.user import User, UserCreate, UserPublic
 
@@ -45,7 +45,7 @@ async def login_for_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 # ) -> Token:
 ) -> str:
-    # user = 
+    # user =
     return "this is a token"
 
 # @user_routes.get("/me", response_model=UserPublic)
