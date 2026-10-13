@@ -1,1 +1,1 @@
-from .user import *
+from .user import User as User

@@ -1,11 +1,11 @@
 from typing import Annotated
 
-from fastapi import Depends, HTTPException
+from fastapi import Depends, HTTPException, status
 from fastapi.routing import APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 
-from ..auth import CurrentUserDep
-from ..dependencies import SessionDep
+from ..auth import Token, authenticate_user, create_access_token, get_current_user
+from ..dependencies import AsyncDatabaseDependency, DatabaseDependency
 from ..models.user import User, UserCreate, UserPublic
 
 user_routes = APIRouter(
@@ -14,14 +14,14 @@ user_routes = APIRouter(
 )
 
 @user_routes.get("/me", response_model=User)
-def get_current_user(
-    token: CurrentUserDep
+def get_self(
+    current_user: Annotated[User, Depends(get_current_user)]
 ) -> User:
-    return User(email="email1", name="ime", id=123, password="secret")
+    return current_user
 
 @user_routes.get("/{user_id}", response_model=UserPublic)
-def get_user(
-    session: SessionDep,
+def get_user_by_id(
+    session: DatabaseDependency,
     user_id: int
 ):
     user = session.get(User, user_id)
@@ -31,7 +31,7 @@ def get_user(
 
 @user_routes.post("/register", response_model=UserPublic)
 def register_user(
-    session: SessionDep,
+    session: DatabaseDependency,
     user: UserCreate
 ):
     user_db = User.model_validate(user)
@@ -42,16 +42,19 @@ def register_user(
 
 @user_routes.post("/login")
 async def login_for_token(
+    db: AsyncDatabaseDependency,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
 # ) -> Token:
-) -> str:
-    # user =
-    return "this is a token"
+) -> Token:
+    user = await authenticate_user(form_data.username, form_data.password)
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate":"Bearer"},
+        )
+    access_token = create_access_token(
+        data={"sub":user.username}
+    )
 
-# @user_routes.get("/me", response_model=UserPublic)
-# def get_user_me(
-#     user: CurrentUserDep
-# ):
-#     return user
-
-
+    return Token(access_token=access_token, token_type="bearer")
