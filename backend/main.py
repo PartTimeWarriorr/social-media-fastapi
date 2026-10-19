@@ -1,13 +1,13 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Request
-from fastapi.responses import JSONResponse
-from starlette.exceptions import HTTPException as StarletteHTTPException
-
 from app import models  # noqa: F401
 from app.db import create_tables, dispose
 from app.routers.post import post_routes
 from app.routers.user import user_routes
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 
 @asynccontextmanager
@@ -21,6 +21,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(user_routes)
 app.include_router(post_routes)
+app.mount("/media", StaticFiles(directory="media"), name="media")
 
 
 @app.exception_handler(StarletteHTTPException)

@@ -132,7 +132,7 @@ async def get_user_posts(
 async def update_profile_picture(
     user_id: int,
     file: UploadFile,
-    current_user: Annotated[UserPrivate, get_current_user],
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ) -> UserPrivate:
     if current_user.id != user_id:
@@ -146,7 +146,7 @@ async def update_profile_picture(
     # check if file size is within bounds
 
     try:
-        new_filename = await run_in_threadpool(process_profile_image, content=content)
+        new_filename = await run_in_threadpool(process_profile_image, content)
     except UnidentifiedImageError as err:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -168,7 +168,7 @@ async def update_profile_picture(
 @user_routes.delete("/{user_id}/picture", status_code=status.HTTP_202_ACCEPTED)
 async def delete_profile_picture(
     user_id: int,
-    current_user: Annotated[UserPrivate, get_current_user],
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
     if current_user.id != user_id:
