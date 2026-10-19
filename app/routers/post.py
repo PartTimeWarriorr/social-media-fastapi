@@ -49,7 +49,7 @@ async def create_post(
     await db.refresh(new_post, attribute_names=["author"])
     return new_post
 
-@post_routes.patch("/{post_id}", reponse_model=PostResponse)
+@post_routes.patch("/{post_id}", response_model=PostResponse)
 async def update_post(
     post_id: int,
     post_dict: PostUpdate,
@@ -91,7 +91,7 @@ async def delete_post(
     )
     post = result.scalars().first()
 
-    if not post:
+    if post is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No post with id {post_id} found."
@@ -105,4 +105,3 @@ async def delete_post(
 
     await db.delete(post)
     await db.commit()
-    await db.refresh()

@@ -38,7 +38,7 @@ def get_password_hash(plain_pass: str):
 async def authenticate_user(
     username: str, password: str, db: AsyncDatabaseDependency
 ) -> User | None:
-    result = await db.exec(
+    result = await db.execute(
         select(User).where(
             User.name == username
         )
@@ -83,7 +83,7 @@ async def get_current_user(
             User.name == token_data.username
         )
     )
-    user = result.first()
+    user = result.scalars().first()
 
     if user is None:
         raise credentials_exception

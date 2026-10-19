@@ -12,9 +12,6 @@ class UserCreate(UserBase):
 class UserUpdate(UserBase):
     email: EmailStr | None = Field(default=None, max_length=100)
     name: str | None = Field(default=None, min_length=1, max_length=50)
-    image_file: str | None = Field(
-        default=None, min_length=1, max_length=200
-    )
 
 class UserPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)

@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
-from schemas.user import UserPublic
+from .user import UserPublic
 
 
 class PostBase(BaseModel):
