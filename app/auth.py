@@ -10,7 +10,7 @@ from pydantic import BaseModel
 from sqlmodel import select
 
 from .db import AsyncDatabaseDependency
-from .models import User
+from .models.user import User
 
 
 class Token(BaseModel):
@@ -35,19 +35,21 @@ def verify_password(plain_pass: str, hashed_pass: str):
 def get_password_hash(plain_pass: str):
     return password_hash.hash(plain_pass)
 
-async def authenticate_user(username: str, password: str, db: AsyncDatabaseDependency):
+async def authenticate_user(
+    username: str, password: str, db: AsyncDatabaseDependency
+) -> User | None:
     result = await db.exec(
         select(User).where(
             User.name == username
         )
     )
-    user = result.first()
+    user = result.scalars().first()
 
     if not user:
         verify_password(password, DUMMY_HASH)
-        return False
+        return None
     if not verify_password(password, user.password):
-        return False
+        return None
     return user
 
 def create_access_token(data: dict) -> Token:
@@ -76,7 +78,7 @@ async def get_current_user(
     except InvalidTokenError:
         raise credentials_exception
 
-    result = await db.exec(
+    result = await db.execute(
         select(User).where(
             User.name == token_data.username
         )
