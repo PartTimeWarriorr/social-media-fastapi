@@ -9,6 +9,7 @@ from ..db import Base
 if TYPE_CHECKING:
     from backend.app.models.user import User
 
+
 class Post(Base):
     __tablename__ = "post"
 
@@ -16,11 +17,9 @@ class Post(Base):
     title: Mapped[str] = mapped_column(String(100), nullable=False)
     content: Mapped[str] = mapped_column(Text, nullable=False)
     image_file: Mapped[str | None] = mapped_column(
-        String(250),
-        nullable=True,
-        default=None
+        String(250), nullable=True, default=None
     )
-    user_id: Mapped[int] = mapped_column(
+    creator_id: Mapped[int] = mapped_column(
         ForeignKey("user.id"),
         nullable=False,
         index=True,
@@ -30,7 +29,7 @@ class Post(Base):
         default=lambda: datetime.now(UTC),
     )
 
-    author: Mapped[User] = relationship(back_populates="posts")
+    creator: Mapped[User] = relationship(back_populates="posts")
 
     @property
     def image_path(self) -> str:

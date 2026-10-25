@@ -7,11 +7,13 @@ class UserBase(BaseModel):
 
 
 class UserCreate(UserBase):
+    biography: str | None = Field(default=None)
     password: str = Field(min_length=8)
 
 class UserUpdate(UserBase):
     email: EmailStr | None = Field(default=None, max_length=100)
     name: str | None = Field(default=None, min_length=1, max_length=50)
+    biography: str | None = Field(default=None)
 
 class UserPublic(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -20,6 +22,7 @@ class UserPublic(BaseModel):
     name: str
     image_file: str | None = None
     image_path: str
+    biography: str | None = None
 
 class UserPrivate(UserPublic):
     email: EmailStr

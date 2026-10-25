@@ -1,13 +1,14 @@
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Integer, String
+from sqlalchemy import DateTime, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
 
 if TYPE_CHECKING:
     from backend.app.models.post import Post
+    from backend.app.models.survey import Survey
 
 class User(Base):
     __tablename__ = "user"
@@ -21,12 +22,14 @@ class User(Base):
         nullable=True,
         default=None
     )
+    biography: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
     )
 
-    posts: Mapped[list[Post]] = relationship(back_populates="author")
+    posts: Mapped[list[Post]] = relationship(back_populates="creator")
+    surveys: Mapped[list[Survey]] = relationship(back_populates="creator")
 
 
     @property

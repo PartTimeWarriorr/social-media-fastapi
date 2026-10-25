@@ -5,6 +5,7 @@ from app.db import create_tables, dispose
 from app.routers.post import post_routes
 from app.routers.user import user_routes
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -22,6 +23,12 @@ app = FastAPI(lifespan=lifespan)
 app.include_router(user_routes)
 app.include_router(post_routes)
 app.mount("/media", StaticFiles(directory="media"), name="media")
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 @app.exception_handler(StarletteHTTPException)
