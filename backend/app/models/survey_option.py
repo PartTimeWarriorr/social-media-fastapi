@@ -11,7 +11,7 @@ if TYPE_CHECKING:
 
 class SurveyOption(Base):
     __tablename__ = "survey_option"
-    __table_args__ = UniqueConstraint("survey_id", "id")
+    __table_args__ = (UniqueConstraint("survey_id", "id"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     survey_id: Mapped[int] = mapped_column(
         ForeignKey("survey.id"), nullable=False, index=True

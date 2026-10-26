@@ -23,6 +23,6 @@ class PostResponse(PostBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    user_id: int
+    creator_id: int
     created_at: datetime
-    author: UserPublic
+    creator: UserPublic

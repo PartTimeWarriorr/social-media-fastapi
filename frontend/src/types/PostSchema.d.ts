@@ -1,0 +1,11 @@
+import type UserSchema from "./UserSchema";
+
+type PostSchema = {
+    title: string,
+    content: string,
+    creator_id: string,
+    creator: UserSchema,
+    created_at: string,
+}
+
+export default PostSchema;

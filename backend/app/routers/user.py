@@ -1,6 +1,8 @@
+from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from fastapi.routing import APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 from PIL import UnidentifiedImageError
@@ -128,6 +130,18 @@ async def get_user_posts(
     return post
 
 
+@user_routes.get("/{user_id}/picture", response_class=FileResponse)
+async def get_profile_picture(user_id: int, db: AsyncDatabaseDependency):
+    # result = await db.execute(select(User.image_path).where(User.id == user_id))
+    # image_path = result.scalars.first()
+    result = await db.execute(select(User).where(User.id == user_id))
+    image_path = Path(result.scalar().image_path)
+    if not image_path.is_file():
+        print("WHOOPS")
+
+    return FileResponse(path=image_path)
+
+
 @user_routes.patch("/{user_id}/picture", response_model=UserPrivate)
 async def update_profile_picture(
     user_id: int,
@@ -216,6 +230,7 @@ async def register_user(
     new_user = User(
         name=user_dict.name,
         email=user_dict.email,
+        biography=user_dict.biography,
         password=get_password_hash(user_dict.password),
     )
 

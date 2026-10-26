@@ -26,4 +26,4 @@ class Survey(Base):
     )
 
     creator: Mapped[User] = relationship(back_populates="surveys")
-    options: Mapped[SurveyOption] = relationship(back_populates="survey")
+    options: Mapped[list[SurveyOption]] = relationship(back_populates="survey")
