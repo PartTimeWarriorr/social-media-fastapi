@@ -21,7 +21,7 @@ const Profile = () => {
 
     return (
         <>
-            <Card.Root bg="green/40">
+            <Card.Root bg="green/40" width="50%" m="auto">
                 <Box width="100%" height="4rem" bg="white" />
                 <Card.Header>
                     <Avatar.Root

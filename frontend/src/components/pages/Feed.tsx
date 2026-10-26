@@ -1,7 +1,7 @@
 import useFetch from "@/hooks/useFetch";
 import Post from "../entities/Post";
 import type PostSchema from "@/types/PostSchema";
-import { HStack, Stack } from "@chakra-ui/react";
+import { Stack } from "@chakra-ui/react";
 
 const Feed = () => {
     const {
