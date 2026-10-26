@@ -2,16 +2,12 @@ import { createBrowserRouter } from "react-router";
 import Feed from "@/components/pages/Feed";
 import App from "@/App";
 import Profile from "@/components/pages/Profile";
-import Post from "@/components/entities/Post";
+import PostDetails from "@/components/pages/PostDetails";
 
 const routes = [
     {
         path: "/",
         element: <App/>
-    },
-    {
-        path: "users",
-        // element: 
     },
     {
         path: "feed",
@@ -23,8 +19,12 @@ const routes = [
     },
     {
         path: "post/:id",
-        element: <Post/>
-    }
+        element: <PostDetails/>
+    },
+    {
+        path: "users",
+        // element: 
+    },
 ];
 
 const router = createBrowserRouter(routes);

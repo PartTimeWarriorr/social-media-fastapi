@@ -1,6 +1,7 @@
 import type UserSchema from "./UserSchema";
 
 type PostSchema = {
+    id: string,
     title: string,
     content: string,
     creator_id: string,
