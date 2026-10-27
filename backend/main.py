@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from app.db import create_tables, delete_tables, dispose
 from app.models import Post, Survey, SurveyOption, User  # noqa: F401
 from app.routers.post import post_routes
+from app.routers.survey import survey_routes
 from app.routers.user import user_routes
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,6 +23,7 @@ async def lifespan(_app: FastAPI):
 app = FastAPI(lifespan=lifespan)
 app.include_router(user_routes)
 app.include_router(post_routes)
+app.include_router(survey_routes)
 app.mount("/media", StaticFiles(directory="media"), name="media")
 app.add_middleware(
     CORSMiddleware,

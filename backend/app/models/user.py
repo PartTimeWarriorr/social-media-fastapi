@@ -7,8 +7,10 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db import Base
 
 if TYPE_CHECKING:
+    from backend.app.models.comment import Comment
     from backend.app.models.post import Post
     from backend.app.models.survey import Survey
+
 
 class User(Base):
     __tablename__ = "user"
@@ -18,9 +20,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(100), unique=True, nullable=False)
     password: Mapped[str] = mapped_column(String(200), nullable=False)
     image_file: Mapped[str | None] = mapped_column(
-        String(250),
-        nullable=True,
-        default=None
+        String(250), nullable=True, default=None
     )
     biography: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
@@ -30,7 +30,7 @@ class User(Base):
 
     posts: Mapped[list[Post]] = relationship(back_populates="creator")
     surveys: Mapped[list[Survey]] = relationship(back_populates="creator")
-
+    comments: Mapped[list[Comment]] = relationship(back_populates="creator")
 
     @property
     def image_path(self) -> str:

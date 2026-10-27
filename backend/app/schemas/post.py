@@ -1,5 +1,6 @@
 from datetime import datetime
 
+from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
 from .user import UserPublic
@@ -10,8 +11,12 @@ class PostBase(BaseModel):
     content: str = Field(min_length=1)
 
 
-class PostCreate(PostBase):
-    pass
+# class PostCreate(PostBase):
+#     image: UploadFile = File()
+class PostCreate(BaseModel):
+    title: str = Form(min_length=1, max_length=100)
+    content: str = Form(min_length=1)
+    image: UploadFile = File()
 
 
 class PostUpdate(PostBase):

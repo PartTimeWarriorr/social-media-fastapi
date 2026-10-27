@@ -1,11 +1,14 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from PIL import UnidentifiedImageError
 from sqlalchemy import select, update
 from sqlalchemy.orm import selectinload
+from starlette.concurrency import run_in_threadpool
 
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
+from ..image_utils import delete_post_image, process_post_image
 from ..models.post import Post
 from ..models.user import User
 from ..pagination import PaginationParams
@@ -49,17 +52,31 @@ async def get_posts(pagination_params: PaginationParams, db: AsyncDatabaseDepend
 
 @post_routes.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 async def create_post(
-    post_dict: PostCreate,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
+    post_dict: Annotated[PostCreate, File()],
 ) -> PostResponse:
+    content = await post_dict.image.read()
+
+    try:
+        filename = await run_in_threadpool(process_post_image, content=content)
+    except UnidentifiedImageError as err:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid image file. Please upload a valid image.",
+        ) from err
+
     new_post = Post(
-        title=post_dict.title, content=post_dict.content, creator_id=current_user.id
+        title=post_dict.title,
+        content=post_dict.content,
+        creator_id=current_user.id,
+        image_file=filename,
     )
 
     db.add(new_post)
     await db.commit()
     await db.refresh(new_post, attribute_names=["creator"])
+
     return new_post
 
 
