@@ -14,7 +14,9 @@ class SurveyOption(Base):
     __table_args__ = (UniqueConstraint("survey_id", "id"),)
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     survey_id: Mapped[int] = mapped_column(
-        ForeignKey("survey.id"), nullable=False, index=True
+        ForeignKey("survey.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
     )
     text: Mapped[str] = mapped_column(String(200), nullable=False)
 

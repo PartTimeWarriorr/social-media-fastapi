@@ -1,14 +1,14 @@
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
 
 if TYPE_CHECKING:
     from backend.app.models.survey_option import SurveyOption
-    from backend.app.models.user import User
+    from backend.app.models.user import Comment, User
 
 
 class Survey(Base):
@@ -24,6 +24,13 @@ class Survey(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
+    edited_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    edited: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     creator: Mapped[User] = relationship(back_populates="surveys")
-    options: Mapped[list[SurveyOption]] = relationship(back_populates="survey")
+    options: Mapped[list[SurveyOption]] = relationship(
+        back_populates="survey", cascade="all, delete", passive_deletes=True
+    )
+    comments: Mapped[list[Comment]] = relationship(
+        back_populates="survey", cascade="all, delete", passive_deletes=True
+    )

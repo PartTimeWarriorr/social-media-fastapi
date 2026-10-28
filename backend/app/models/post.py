@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db import Base
 
 if TYPE_CHECKING:
+    from backend.app.models.comment import Comment
     from backend.app.models.user import User
 
 
@@ -30,6 +31,9 @@ class Post(Base):
     )
 
     creator: Mapped[User] = relationship(back_populates="posts")
+    comments: Mapped[list[Comment]] = relationship(
+        back_populates="survey", cascade="all, delete", passive_deletes=True
+    )
 
     @property
     def image_path(self) -> str:
