@@ -32,7 +32,7 @@ class Post(Base):
 
     creator: Mapped[User] = relationship(back_populates="posts")
     comments: Mapped[list[Comment]] = relationship(
-        back_populates="survey", cascade="all, delete", passive_deletes=True
+        back_populates="post", cascade="all, delete", passive_deletes=True
     )
 
     @property

@@ -6,10 +6,17 @@ from pydantic import BaseModel, ConfigDict, Field
 from .user import UserPublic
 
 
+# TODO: Fix schemas
+
+class SurveyOption(BaseModel):
+    id: int
+    survey_id: int
+    text: str
+
 class SurveyBase(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     content: str = Field(min_length=1)
-    options: list[str]
+    options: list[SurveyOption] = Field(default_factory=list)
 
 
 class SurveyCreate(SurveyBase):
@@ -26,5 +33,8 @@ class SurveyResponse(SurveyBase):
     id: int
     creator_id: int
     created_at: datetime
-    creator: UserPublic
-    results: Dict[str, int] = {}
+    creator: UserPublic | None = None
+    results: Dict[str, int] | None = None
+
+class SurveyVote(BaseModel):
+    option: str

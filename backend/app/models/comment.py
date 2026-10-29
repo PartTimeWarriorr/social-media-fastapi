@@ -42,8 +42,10 @@ class Comment(Base):
     post: Mapped[Optional[Post]] = relationship(back_populates="comments")
     survey: Mapped[Optional[Survey]] = relationship(back_populates="comments")
 
-    __table_args__ = CheckConstraint(
-        "(survey_id IS NOT NULL AND post_id IS NULL) OR"
-        "(survey_id IS NULL AND post_id IS NOT NULL)",
-        name="check_comment_has_one_parent_entity",
+    __table_args__ = (
+        CheckConstraint(
+            "(survey_id IS NOT NULL AND post_id IS NULL) OR"
+            "(survey_id IS NULL AND post_id IS NOT NULL)",
+            name="check_comment_has_one_parent_entity",
+        ),
     )
