@@ -1,27 +1,28 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, status
 from PIL import UnidentifiedImageError
-from sqlalchemy import select, update
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
 
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
-from ..image_utils import delete_post_image, process_post_image
+from ..image_utils import process_post_image
+from ..models.comment import Comment
 from ..models.post import Post
-from ..models.user import User
 from ..pagination import PaginationParams
+from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.post import PostCreate, PostResponse, PostUpdate
 from ..schemas.user import UserPrivate
 
-post_routes = APIRouter(
+post_router = APIRouter(
     prefix="/post",
     tags=["post"],
 )
 
 
-@post_routes.get("/{post_id}", response_model=PostResponse)
+@post_router.get("/{post_id}", response_model=PostResponse)
 async def get_post_by_id(post_id: int, db: AsyncDatabaseDependency) -> PostResponse:
     result = await db.execute(
         select(Post).where(Post.id == post_id).options(selectinload(Post.creator))
@@ -37,7 +38,7 @@ async def get_post_by_id(post_id: int, db: AsyncDatabaseDependency) -> PostRespo
     return post
 
 
-@post_routes.get("/", response_model=list[PostResponse])
+@post_router.get("/", response_model=list[PostResponse])
 async def get_posts(pagination_params: PaginationParams, db: AsyncDatabaseDependency):
     result = await db.execute(
         select(Post)
@@ -50,7 +51,7 @@ async def get_posts(pagination_params: PaginationParams, db: AsyncDatabaseDepend
     return posts
 
 
-@post_routes.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
+@post_router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 async def create_post(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
@@ -80,7 +81,7 @@ async def create_post(
     return new_post
 
 
-@post_routes.patch("/{post_id}", response_model=PostResponse)
+@post_router.patch("/{post_id}", response_model=PostResponse)
 async def update_post(
     post_id: int,
     post_dict: PostUpdate,
@@ -110,7 +111,7 @@ async def update_post(
     return existing_post
 
 
-@post_routes.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
+@post_router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_post(
     post_id: int,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -133,3 +134,53 @@ async def delete_post(
 
     await db.delete(post)
     await db.commit()
+
+
+@post_router.get("/{post_id}/comments", response_model=list[CommentResponse])
+async def get_comments(post_id: int, db: AsyncDatabaseDependency):
+    result = await db.execute(select(Post).where(Post.id == post_id))
+    post = result.scalars().first()
+
+    if post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Post not found.",
+        )
+
+    result = await db.execute(
+        select(Comment)
+        .where(Comment.post_id == post_id)
+        .options(selectinload(Comment.creator))
+    )
+    comments = result.scalars().all()
+
+    return comments
+
+
+@post_router.post("/{post_id}/comments", response_model=CommentResponse)
+async def comment_on_post(
+    comment_dict: CommentCreate,
+    post_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(select(Post).where(Post.id == post_id))
+    post = result.scalars().first()
+
+    if post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Post not found.",
+        )
+
+    new_comment = Comment(
+        creator_id=current_user.id,
+        content=comment_dict.content,
+        post_id=post_id,
+    )
+
+    db.add(new_comment)
+    await db.commit()
+    await db.refresh(attribute_names=["creator"])
+
+    return new_comment

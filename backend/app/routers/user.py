@@ -24,20 +24,20 @@ from ..models.user import User
 from ..schemas.post import PostResponse
 from ..schemas.user import UserCreate, UserPrivate, UserPublic, UserUpdate
 
-user_routes = APIRouter(
+user_router = APIRouter(
     prefix="/user",
     tags=["user"],
 )
 
 
-@user_routes.get("/me", response_model=UserPrivate)
+@user_router.get("/me", response_model=UserPrivate)
 def get_self(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
 ) -> UserPrivate:
     return current_user
 
 
-@user_routes.get("/{user_id}", response_model=UserPublic)
+@user_router.get("/{user_id}", response_model=UserPublic)
 async def get_user_by_id(user_id: int, db: AsyncDatabaseDependency) -> UserPublic:
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -51,7 +51,7 @@ async def get_user_by_id(user_id: int, db: AsyncDatabaseDependency) -> UserPubli
     return user
 
 
-@user_routes.patch("/{user_id}", response_model=UserPrivate)
+@user_router.patch("/{user_id}", response_model=UserPrivate)
 async def update_user(
     user_id: int,
     user_dict: UserUpdate,
@@ -81,7 +81,7 @@ async def update_user(
     return user
 
 
-@user_routes.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+@user_router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(
     user_id: int,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -110,7 +110,7 @@ async def delete_user(
         delete_profile_image(old_filename)
 
 
-@user_routes.get("/{user_id}/posts", response_model=list[PostResponse])
+@user_router.get("/{user_id}/posts", response_model=list[PostResponse])
 async def get_user_posts(
     user_id: int, db: AsyncDatabaseDependency
 ) -> list[PostResponse]:
@@ -130,7 +130,7 @@ async def get_user_posts(
     return post
 
 
-@user_routes.get("/{user_id}/picture", response_class=FileResponse)
+@user_router.get("/{user_id}/picture", response_class=FileResponse)
 async def get_profile_picture(user_id: int, db: AsyncDatabaseDependency):
     # result = await db.execute(select(User.image_path).where(User.id == user_id))
     # image_path = result.scalars.first()
@@ -142,7 +142,7 @@ async def get_profile_picture(user_id: int, db: AsyncDatabaseDependency):
     return FileResponse(path=image_path)
 
 
-@user_routes.patch("/{user_id}/picture", response_model=UserPrivate)
+@user_router.patch("/{user_id}/picture", response_model=UserPrivate)
 async def update_profile_picture(
     user_id: int,
     file: UploadFile,
@@ -179,7 +179,7 @@ async def update_profile_picture(
     return current_user
 
 
-@user_routes.delete("/{user_id}/picture", status_code=status.HTTP_202_ACCEPTED)
+@user_router.delete("/{user_id}/picture", status_code=status.HTTP_202_ACCEPTED)
 async def delete_profile_picture(
     user_id: int,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -205,7 +205,7 @@ async def delete_profile_picture(
     return current_user
 
 
-@user_routes.post(
+@user_router.post(
     "/register", response_model=UserPrivate, status_code=status.HTTP_201_CREATED
 )
 async def register_user(
@@ -240,7 +240,7 @@ async def register_user(
     return new_user
 
 
-@user_routes.post("/login")
+@user_router.post("/login")
 async def login_for_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: AsyncDatabaseDependency,

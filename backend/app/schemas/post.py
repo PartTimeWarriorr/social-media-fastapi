@@ -11,8 +11,6 @@ class PostBase(BaseModel):
     content: str = Field(min_length=1)
 
 
-# class PostCreate(PostBase):
-#     image: UploadFile = File()
 class PostCreate(BaseModel):
     title: str = Form(min_length=1, max_length=100)
     content: str = Form(min_length=1)

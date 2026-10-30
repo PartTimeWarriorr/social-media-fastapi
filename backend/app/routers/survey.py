@@ -9,8 +9,9 @@ from sqlalchemy.orm import selectinload
 
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
-from ..models import Survey, SurveyOption
+from ..models import Comment, Survey, SurveyOption
 from ..models.associations import user_survey_option
+from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.survey import (
     SurveyCreate,
     SurveyOptionResult,
@@ -21,13 +22,13 @@ from ..schemas.survey import (
 )
 from ..schemas.user import UserPrivate
 
-survey_routes = APIRouter(
+survey_router = APIRouter(
     prefix="/survey",
     tags=["survey"],
 )
 
 
-@survey_routes.get("/{survey_id}", response_model=SurveyResponse)
+@survey_router.get("/{survey_id}", response_model=SurveyResponse)
 async def get_survey_by_id(
     survey_id: int, db: AsyncDatabaseDependency
 ) -> SurveyResponse:
@@ -46,7 +47,7 @@ async def get_survey_by_id(
     return survey
 
 
-@survey_routes.post("/", response_model=SurveyResponse)
+@survey_router.post("/", response_model=SurveyResponse)
 async def create_survey(
     survey_dict: SurveyCreate,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -68,7 +69,7 @@ async def create_survey(
     return new_survey
 
 
-@survey_routes.patch("/{survey_id}", response_model=SurveyResponse)
+@survey_router.patch("/{survey_id}", response_model=SurveyResponse)
 async def edit_survey(
     survey_id: int,
     survey_dict: SurveyUpdate,
@@ -101,7 +102,7 @@ async def edit_survey(
     return existing_survey
 
 
-@survey_routes.delete("/{survey_id}", status_code=status.HTTP_204_NO_CONTENT)
+@survey_router.delete("/{survey_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_survey(
     survey_id: int,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -126,7 +127,7 @@ async def delete_survey(
     await db.commit()
 
 
-@survey_routes.post("/{survey_id}/vote", response_model=SurveyResponse)
+@survey_router.post("/{survey_id}/vote", response_model=SurveyResponse)
 async def vote_on_survey(
     survey_id: int,
     survey_vote: SurveyVote,
@@ -172,7 +173,7 @@ async def vote_on_survey(
     return survey
 
 
-@survey_routes.get("/{survey_id}/results", response_model=SurveyResultsResponse)
+@survey_router.get("/{survey_id}/results", response_model=SurveyResultsResponse)
 async def get_survey_results(survey_id: int, db: AsyncDatabaseDependency):
     result = await db.execut(select(Survey).where(Survey.id == survey_id))
     survey = await result.scalars().first()
@@ -221,3 +222,54 @@ async def get_survey_results(survey_id: int, db: AsyncDatabaseDependency):
         total_votes=total_votes,
         options=options,
     )
+
+
+@survey_router.get("/{survey_id}/comments", response_model=list[CommentResponse])
+async def get_comments(survey_id: int, db: AsyncDatabaseDependency):
+    result = await db.execute(select(Survey).where(Survey.id == survey_id))
+    survey = result.scalars().first()
+
+    if survey is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Survey not found.",
+        )
+
+    result = await db.execute(
+        select(Comment)
+        .where(Comment.survey_id == survey_id)
+        .options(selectinload(Comment.creator))
+    )
+    comments = result.scalars().all()
+
+    return comments
+
+
+@survey_router.post("/{survey_id}/comments", response_model=CommentResponse)
+async def comment_on_survey(
+    comment_dict: CommentCreate,
+    survey_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(select(Survey).where(Survey.id == survey_id))
+    survey = result.scalars().first()
+
+    if survey is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Survey not found.",
+        )
+
+
+    new_comment = Comment(
+        creator_id=current_user.id,
+        content=comment_dict.content,
+        survey_id=survey_id
+    )
+
+    db.add(new_comment)
+    await db.commit()
+    await db.refresh(attribute_names=["creator"])
+
+    return new_comment
