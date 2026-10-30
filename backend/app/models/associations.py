@@ -12,11 +12,13 @@ from ..db import Base
 user_survey_option = Table(
     "user_survey_option",
     Base.metadata,
-    Column("user_id", Integer, ForeignKey("user.id")),
-    Column("survey_id", Integer, ForeignKey("survey.id")),
-    Column("option_id", Integer, ForeignKey("survey_option.id")),
+    Column("user_id", Integer, ForeignKey("user.id", ondelete="CASCADE")),
+    Column("survey_id", Integer, ForeignKey("survey.id", ondelete="CASCADE")),
+    Column("option_id", Integer, ForeignKey("survey_option.id", ondelete="CASCADE")),
     PrimaryKeyConstraint("user_id", "survey_id"),
     ForeignKeyConstraint(
-        ["survey_id", "option_id"], ["survey_option.survey_id", "survey_option.id"]
+        ["survey_id", "option_id"],
+        ["survey_option.survey_id", "survey_option.id"],
+        ondelete="CASCADE",
     ),
 )

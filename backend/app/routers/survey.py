@@ -3,14 +3,22 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, status
 from fastapi.exceptions import HTTPException
-from sqlalchemy import and_, insert, select
+from sqlalchemy import and_, func, select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
 from ..models import Survey, SurveyOption
 from ..models.associations import user_survey_option
-from ..schemas.survey import SurveyCreate, SurveyResponse, SurveyUpdate, SurveyVote
+from ..schemas.survey import (
+    SurveyCreate,
+    SurveyOptionResult,
+    SurveyResponse,
+    SurveyResultsResponse,
+    SurveyUpdate,
+    SurveyVote,
+)
 from ..schemas.user import UserPrivate
 
 survey_routes = APIRouter(
@@ -118,7 +126,6 @@ async def delete_survey(
     await db.commit()
 
 
-# TODO: Send error when trying to vote again on a survey
 @survey_routes.post("/{survey_id}/vote", response_model=SurveyResponse)
 async def vote_on_survey(
     survey_id: int,
@@ -130,7 +137,7 @@ async def vote_on_survey(
         select(SurveyOption).where(
             and_(
                 SurveyOption.survey_id == survey_id,
-                SurveyOption.text == survey_vote.option,
+                SurveyOption.id == survey_vote.option_id,
             )
         )
     )
@@ -138,16 +145,23 @@ async def vote_on_survey(
 
     if survey_option is None:
         raise HTTPException(
-            detail=f"No option {survey_vote.option} found"
-            "for survey with id {survey_id}",
+            detail="Option not found",
             status_code=status.HTTP_404_NOT_FOUND,
         )
 
     insert_query = user_survey_option.insert().values(
         user_id=current_user.id, survey_id=survey_id, option_id=survey_option.id
     )
-    await db.execute(insert_query)
-    await db.commit()
+
+    try:
+        await db.execute(insert_query)
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+        raise HTTPException(
+            detail="Cannot vote on a survey more than once.",
+            status_code=status.HTTP_409_CONFLICT,
+        )
 
     result = await db.execute(
         select(Survey)
@@ -156,3 +170,54 @@ async def vote_on_survey(
     )
     survey = result.scalars().first()
     return survey
+
+
+@survey_routes.get("/{survey_id}/results", response_model=SurveyResultsResponse)
+async def get_survey_results(survey_id: int, db: AsyncDatabaseDependency):
+    result = await db.execut(select(Survey).where(Survey.id == survey_id))
+    survey = await result.scalars().first()
+
+    if survey is None:
+        raise HTTPException(
+            detail="Survey not found.", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    result = await db.execute(
+        select(
+            SurveyOption.survey_id,
+            SurveyOption.text,
+            func.count(user_survey_option.c.user_id).label("votes"),
+        )
+        .outerjoin(
+            user_survey_option,
+            and_(
+                SurveyOption.id == user_survey_option.c.option_id,
+                SurveyOption.survey_id == user_survey_option.c.survey_id,
+            ),
+        )
+        .where(SurveyOption.survey_id == survey_id)
+        .group_by(SurveyOption.id, SurveyOption.text)
+    )
+
+    rows = result.all()
+    total_votes = sum(row.votes for row in rows)
+
+    options = [
+        SurveyOptionResult(
+            id=row.id,
+            text=row.text,
+            votes=row.votes,
+            percentage=round(
+                (row.votes / total_votes * 100) if total_votes > 0 else 0,
+                2,
+            ),
+        )
+        for row in rows
+    ]
+
+    return SurveyOptionResult(
+        survey_id=survey_id,
+        title=survey.title,
+        total_votes=total_votes,
+        options=options,
+    )
