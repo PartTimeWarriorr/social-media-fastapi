@@ -2,3 +2,4 @@
 __pycache__/
 backend/app/test.py
 backend/media
+backend/.env
