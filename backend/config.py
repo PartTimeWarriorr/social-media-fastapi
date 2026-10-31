@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     algorithm: str = "HS256"
     token_expires_default_minutes: int = 30
     db_url: str
+    admin_pass: SecretStr
 
 
 settings = Settings()

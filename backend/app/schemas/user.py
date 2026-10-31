@@ -23,6 +23,7 @@ class UserPublic(BaseModel):
     image_file: str | None = None
     image_path: str
     biography: str | None = None
+    is_admin: bool = Field(default=False)
 
 class UserPrivate(UserPublic):
     email: EmailStr

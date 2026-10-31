@@ -6,6 +6,7 @@ from app.routers.comment import comment_router
 from app.routers.post import post_router
 from app.routers.survey import survey_router
 from app.routers.user import user_router
+from app.seed import create_admin
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -16,6 +17,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     await create_tables()
+    await create_admin()
     yield
     # await delete_tables()
     await dispose()

@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
+from ..permissions import has_edit_permission
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
 from ..models import Comment
@@ -27,10 +28,10 @@ async def edit_comment(
             detail="Comment not found", status_code=status.HTTP_404_NOT_FOUND
         )
 
-    if comment.creator_id != current_user.id:
+    if not has_edit_permission(current_user, comment.creator_id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Cannot edit another user's comment",
+            detail="Missing permission to edit comment",
         )
 
     comment.content = comment_dict.content
@@ -56,10 +57,10 @@ async def delete_comment(
             detail="Comment not found", status_code=status.HTTP_404_NOT_FOUND
         )
 
-    if comment.creator_id != current_user.id:
+    if not has_edit_permission(current_user, comment.creator_id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Cannot delete another user's comment",
+            detail="Missing permission to delete comment",
         )
 
     await db.delete(comment)

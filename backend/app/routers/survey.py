@@ -11,6 +11,7 @@ from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
 from ..models import Comment, Survey, SurveyOption
 from ..models.associations import user_survey_option
+from ..permissions import has_edit_permission
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.survey import (
     SurveyCreate,
@@ -84,10 +85,10 @@ async def edit_survey(
             detail=f"No survey with id {survey_id} found.",
         )
 
-    if existing_survey.creator_id != current_user.id:
+    if not has_edit_permission(current_user, existing_survey.creator_id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Current user cannot edit survey with id {survey_id}",
+            detail="Missing permission to edit survey",
         )
 
     update_data = survey_dict.model_dump(exclude_unset=True)
@@ -117,10 +118,10 @@ async def delete_survey(
             detail=f"No survey with id {survey_id} found.",
         )
 
-    if survey.creator_id != current_user.id:
+    if not has_edit_permission(current_user, survey.creator_id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail=f"Current user cannot delete survey with id {survey_id}",
+            detail="Missing permission to delete survey",
         )
 
     await db.delete(survey)
@@ -261,11 +262,8 @@ async def comment_on_survey(
             detail="Survey not found.",
         )
 
-
     new_comment = Comment(
-        creator_id=current_user.id,
-        content=comment_dict.content,
-        survey_id=survey_id
+        creator_id=current_user.id, content=comment_dict.content, survey_id=survey_id
     )
 
     db.add(new_comment)

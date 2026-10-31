@@ -12,6 +12,7 @@ from ..image_utils import process_post_image
 from ..models.comment import Comment
 from ..models.post import Post
 from ..pagination import PaginationParams
+from ..permissions import has_edit_permission, has_view_permission
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.post import PostCreate, PostResponse, PostUpdate
 from ..schemas.user import UserPrivate
@@ -34,6 +35,8 @@ async def get_post_by_id(post_id: int, db: AsyncDatabaseDependency) -> PostRespo
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No post with id {post_id} found.",
         )
+    # Add view permission, add anonymous user to be able to view post?
+    # Alternatively: Add only group member check
 
     return post
 
@@ -96,7 +99,7 @@ async def update_post(
             detail=f"No post with id {post_id} found.",
         )
 
-    if existing_post.creator_id != current_user.id:
+    if not has_edit_permission(current_user, existing_post.creator_id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Current user cannot edit post with id {post_id}",
@@ -126,7 +129,7 @@ async def delete_post(
             detail=f"No post with id {post_id} found.",
         )
 
-    if post.creator_id != current_user.id:
+    if not has_edit_permission(current_user, post.creator_id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail=f"Current user cannot delete post with id {post_id}",

@@ -21,6 +21,7 @@ from ..db import AsyncDatabaseDependency
 from ..image_utils import delete_profile_image, process_profile_image
 from ..models.post import Post
 from ..models.user import User
+from ..permissions import has_edit_permission
 from ..schemas.post import PostResponse
 from ..schemas.user import UserCreate, UserPrivate, UserPublic, UserUpdate
 
@@ -67,9 +68,10 @@ async def update_user(
             detail=f"No user with id {user_id} found.",
         )
 
-    if current_user.id != user_id:
+    if not has_edit_permission(current_user, user.id):
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED, details="Cannot update user."
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            details="Missing permission to edit user",
         )
 
     update_data = user_dict.model_dump(exclude_unset=True)
@@ -99,6 +101,12 @@ async def delete_user(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No user with id {user_id} found.",
+        )
+
+    if not has_edit_permission(current_user, user.id):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            details="Missing permission to delete user",
         )
 
     old_filename = user.image_file
