@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Integer, String, Text
+from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
@@ -17,8 +17,11 @@ class Group(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
-    icon: Mapped[str | None] = mapped_column(
-        String(250), nullable=True, default=None
+    icon: Mapped[str | None] = mapped_column(String(250), nullable=True, default=None)
+    creator_id: Mapped[int] = mapped_column(
+        ForeignKey("user.id"),
+        nullable=False,
+        index=True,
     )
 
     description: Mapped[str] = mapped_column(Text, nullable=False)

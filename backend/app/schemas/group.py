@@ -1,0 +1,27 @@
+from datetime import datetime
+
+from app.schemas.post import PostResponse
+from app.schemas.survey import SurveyResponse
+from app.schemas.user import UserPublic
+from pydantic import BaseModel, ConfigDict, Field
+from fastapi import File, Form, UploadFile
+
+
+class GroupBase(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    description: str = Field(min_length=1)
+
+
+class GroupResponse(GroupBase):
+    model_config = ConfigDict(from_attributes=True)
+    id: int
+    creator_id: int
+    created_at: datetime
+    posts: list[PostResponse]
+    surveys: list[SurveyResponse]
+    users: list[UserPublic]
+
+class GroupCreate(BaseModel):
+    name: str = Form(min_length=1, max_length=50)
+    description: str = Form(min_length=1)
+    icon: UploadFile = File()

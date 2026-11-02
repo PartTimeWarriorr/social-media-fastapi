@@ -1,17 +1,25 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
+from app.pagination import PaginationParams
+from app.types import Visibility
 from fastapi import APIRouter, Depends, status
 from fastapi.exceptions import HTTPException
 from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 
-from ..auth import get_current_user
+from ..auth import get_current_user, get_current_user_optional
 from ..db import AsyncDatabaseDependency
 from ..models import Comment, Survey, SurveyOption
 from ..models.associations import user_survey_option
-from ..permissions import has_edit_permission
+from ..permissions import (
+    can_comment_resource,
+    can_create_resource,
+    can_manage_resource,
+    can_view_resource,
+    has_edit_permission,
+)
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.survey import (
     SurveyCreate,
@@ -31,7 +39,9 @@ survey_router = APIRouter(
 
 @survey_router.get("/{survey_id}", response_model=SurveyResponse)
 async def get_survey_by_id(
-    survey_id: int, db: AsyncDatabaseDependency
+    survey_id: int,
+    current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
+    db: AsyncDatabaseDependency,
 ) -> SurveyResponse:
     result = await db.execute(
         select(Survey)
@@ -45,7 +55,25 @@ async def get_survey_by_id(
             detail="Survey not found", status_code=status.HTTP_404_NOT_FOUND
         )
 
+    await can_view_resource(db, current_user, survey)
+
     return survey
+
+
+@survey_router.get("/", response_model=list[SurveyResponse])
+async def get_public_surveys(
+    pagination_params: PaginationParams, db: AsyncDatabaseDependency
+):
+    result = await db.execute(
+        select(Survey)
+        .where(Survey.visibility == Visibility.PUBLIC)
+        .options(selectinload(Survey.creator))
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
+    )
+    surveys = result.scalars().all()
+
+    return surveys
 
 
 @survey_router.post("/", response_model=SurveyResponse)
@@ -54,6 +82,8 @@ async def create_survey(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
+    await can_create_resource(db, current_user, survey_dict.group_id)
+
     new_survey = Survey(
         title=survey_dict.title, content=survey_dict.content, creator_id=current_user.id
     )
@@ -71,7 +101,7 @@ async def create_survey(
 
 
 @survey_router.patch("/{survey_id}", response_model=SurveyResponse)
-async def edit_survey(
+async def update_survey(
     survey_id: int,
     survey_dict: SurveyUpdate,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -85,11 +115,9 @@ async def edit_survey(
             detail=f"No survey with id {survey_id} found.",
         )
 
-    if not has_edit_permission(current_user, existing_survey.creator_id):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing permission to edit survey",
-        )
+    await can_manage_resource(
+        db, current_user, existing_survey, existing_survey.group_id
+    )
 
     update_data = survey_dict.model_dump(exclude_unset=True)
     for field, value in update_data:
@@ -118,11 +146,7 @@ async def delete_survey(
             detail=f"No survey with id {survey_id} found.",
         )
 
-    if not has_edit_permission(current_user, survey.creator_id):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing permission to delete survey",
-        )
+    await can_manage_resource(db, current_user, survey, survey.group_id)
 
     await db.delete(survey)
     await db.commit()
@@ -135,6 +159,16 @@ async def vote_on_survey(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
+    result = await db.execute(select(Survey).where(Survey.id == survey_id))
+    survey = await result.scalars().first()
+
+    if survey is None:
+        raise HTTPException(
+            detail="Survey not found.", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    await can_comment_resource(db, current_user, survey)
+
     result = await db.execute(
         select(SurveyOption).where(
             and_(
@@ -175,14 +209,20 @@ async def vote_on_survey(
 
 
 @survey_router.get("/{survey_id}/results", response_model=SurveyResultsResponse)
-async def get_survey_results(survey_id: int, db: AsyncDatabaseDependency):
-    result = await db.execut(select(Survey).where(Survey.id == survey_id))
+async def get_survey_results(
+    survey_id: int,
+    current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(select(Survey).where(Survey.id == survey_id))
     survey = await result.scalars().first()
 
     if survey is None:
         raise HTTPException(
             detail="Survey not found.", status_code=status.HTTP_404_NOT_FOUND
         )
+
+    await can_view_resource(db, current_user, survey)
 
     result = await db.execute(
         select(
@@ -226,7 +266,11 @@ async def get_survey_results(survey_id: int, db: AsyncDatabaseDependency):
 
 
 @survey_router.get("/{survey_id}/comments", response_model=list[CommentResponse])
-async def get_comments(survey_id: int, db: AsyncDatabaseDependency):
+async def get_comments(
+    survey_id: int,
+    current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
+    db: AsyncDatabaseDependency,
+):
     result = await db.execute(select(Survey).where(Survey.id == survey_id))
     survey = result.scalars().first()
 
@@ -235,6 +279,8 @@ async def get_comments(survey_id: int, db: AsyncDatabaseDependency):
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Survey not found.",
         )
+
+    await can_view_resource(db, current_user, survey)
 
     result = await db.execute(
         select(Comment)
@@ -261,6 +307,8 @@ async def comment_on_survey(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Survey not found.",
         )
+
+    await can_comment_resource(db, current_user, survey)
 
     new_comment = Comment(
         creator_id=current_user.id, content=comment_dict.content, survey_id=survey_id

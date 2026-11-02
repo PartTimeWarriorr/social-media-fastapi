@@ -15,6 +15,7 @@ class PostCreate(BaseModel):
     title: str = Form(min_length=1, max_length=100)
     content: str = Form(min_length=1)
     image: UploadFile = File()
+    group_id: int | None = None
 
 
 class PostUpdate(PostBase):
