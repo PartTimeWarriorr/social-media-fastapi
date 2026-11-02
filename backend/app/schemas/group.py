@@ -3,8 +3,8 @@ from datetime import datetime
 from app.schemas.post import PostResponse
 from app.schemas.survey import SurveyResponse
 from app.schemas.user import UserPublic
-from pydantic import BaseModel, ConfigDict, Field
 from fastapi import File, Form, UploadFile
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class GroupBase(BaseModel):
@@ -20,6 +20,7 @@ class GroupResponse(GroupBase):
     posts: list[PostResponse]
     surveys: list[SurveyResponse]
     users: list[UserPublic]
+
 
 class GroupCreate(BaseModel):
     name: str = Form(min_length=1, max_length=50)

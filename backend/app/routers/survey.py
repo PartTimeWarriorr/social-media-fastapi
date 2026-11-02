@@ -18,7 +18,6 @@ from ..permissions import (
     can_create_resource,
     can_manage_resource,
     can_view_resource,
-    has_edit_permission,
 )
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.survey import (

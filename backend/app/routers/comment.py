@@ -1,12 +1,13 @@
 from typing import Annotated
 
+from app.permissions import can_manage_resource
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
 from ..models import Comment
-from ..permissions import has_edit_permission
 from ..schemas.comment import CommentResponse, CommentUpdate
 from ..schemas.user import UserPrivate
 
@@ -20,7 +21,11 @@ async def edit_comment(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
-    result = await db.execute(select(Comment).where(Comment.id == comment_id))
+    result = await db.execute(
+        select(Comment)
+        .where(Comment.id == comment_id)
+        .options(selectinload(Comment.post), selectinload(Comment.survey))
+    )
     comment = result.scalars().first()
 
     if comment is None:
@@ -28,14 +33,14 @@ async def edit_comment(
             detail="Comment not found", status_code=status.HTTP_404_NOT_FOUND
         )
 
-    if not has_edit_permission(current_user, comment.creator_id):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing permission to edit comment",
-        )
+    await can_manage_resource(
+        db,
+        current_user,
+        comment,
+        comment.post.group_id if comment.post is not None else comment.survey.group_id,
+    )
 
     comment.content = comment_dict.content
-
 
     await db.commit()
     await db.refresh(comment, attribute_names=["creator"])
@@ -47,7 +52,7 @@ async def edit_comment(
 async def delete_comment(
     comment_id: int,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
-    db: AsyncDatabaseDependency
+    db: AsyncDatabaseDependency,
 ):
     result = await db.execute(select(Comment).where(Comment.id == comment_id))
     comment = result.scalars().first()
@@ -57,11 +62,12 @@ async def delete_comment(
             detail="Comment not found", status_code=status.HTTP_404_NOT_FOUND
         )
 
-    if not has_edit_permission(current_user, comment.creator_id):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing permission to delete comment",
-        )
+    await can_manage_resource(
+        db,
+        current_user,
+        comment,
+        comment.post.group_id if comment.post is not None else comment.survey.group_id,
+    )
 
     await db.delete(comment)
     await db.commit()
