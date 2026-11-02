@@ -2,13 +2,17 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SqlEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
+from ..types import Visibility
 
 if TYPE_CHECKING:
+    from backend.app.models.comment import Comment
+    from backend.app.models.group import Group
     from backend.app.models.survey_option import SurveyOption
-    from backend.app.models.user import Comment, User
+    from backend.app.models.user import User
 
 
 class Survey(Base):
@@ -27,6 +31,15 @@ class Survey(Base):
     edited_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
     edited: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
+    visibility: Mapped[Visibility] = mapped_column(
+        SqlEnum(Visibility), nullable=False, default=lambda: Visibility.PUBLIC
+    )
+    group_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("group.id"),
+        nullable=True,
+    )
+
+    group: Mapped[Optional[Group]] = relationship(back_populates="surveys")
     creator: Mapped[User] = relationship(back_populates="surveys")
     options: Mapped[list[SurveyOption]] = relationship(
         back_populates="survey", cascade="all, delete", passive_deletes=True

@@ -1,13 +1,16 @@
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SqlEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
+from ..types import Visibility
 
 if TYPE_CHECKING:
     from backend.app.models.comment import Comment
+    from backend.app.models.group import Group
     from backend.app.models.user import User
 
 
@@ -30,6 +33,15 @@ class Post(Base):
         default=lambda: datetime.now(UTC),
     )
 
+    visibility: Mapped[Visibility] = mapped_column(
+        SqlEnum(Visibility), nullable=False, default=lambda: Visibility.PUBLIC
+    )
+    group_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("group.id"),
+        nullable=True,
+    )
+
+    group: Mapped[Optional[Group]] = relationship(back_populates="posts")
     creator: Mapped[User] = relationship(back_populates="posts")
     comments: Mapped[list[Comment]] = relationship(
         back_populates="post", cascade="all, delete", passive_deletes=True
