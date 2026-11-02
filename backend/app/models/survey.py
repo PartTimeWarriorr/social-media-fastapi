@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SqlEnum
@@ -28,18 +28,18 @@ class Survey(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
-    edited_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     edited: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     visibility: Mapped[Visibility] = mapped_column(
         SqlEnum(Visibility), nullable=False, default=lambda: Visibility.PUBLIC
     )
-    group_id: Mapped[Optional[int]] = mapped_column(
+    group_id: Mapped[int | None] = mapped_column(
         ForeignKey("group.id"),
         nullable=True,
     )
 
-    group: Mapped[Optional[Group]] = relationship(back_populates="surveys")
+    group: Mapped[Group | None] = relationship(back_populates="surveys")
     creator: Mapped[User] = relationship(back_populates="surveys")
     options: Mapped[list[SurveyOption]] = relationship(
         back_populates="survey", cascade="all, delete", passive_deletes=True

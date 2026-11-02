@@ -1,4 +1,3 @@
-from typing import Optional
 
 from schemas.user import UserPrivate
 
@@ -10,7 +9,7 @@ def has_edit_permission(current_user: UserPrivate, entity_creator_id: int):
 
 
 # TODO: Change when adding private accounts?
-def has_view_permission(current_user: UserPrivate, group: Optional[str] = None):
+def has_view_permission(current_user: UserPrivate, group: str | None = None):
     if group is not None:
         return is_admin(current_user) or is_group_member(current_user, group)
     else:

@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     Boolean,
@@ -24,23 +24,23 @@ class Comment(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     content: Mapped[str] = mapped_column(String(200), nullable=False)
     creator_id: Mapped[int] = mapped_column(ForeignKey("user.id"), nullable=False)
-    post_id: Mapped[Optional[int]] = mapped_column(
+    post_id: Mapped[int | None] = mapped_column(
         ForeignKey("post.id", ondelete="CASCADE"), nullable=True, index=True
     )
 
-    survey_id: Mapped[Optional[int]] = mapped_column(
+    survey_id: Mapped[int | None] = mapped_column(
         ForeignKey("survey.id", ondelete="CASCADE"), nullable=True, index=True
     )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
-    edited_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True))
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     edited: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     creator: Mapped[User] = relationship(back_populates="comments")
-    post: Mapped[Optional[Post]] = relationship(back_populates="comments")
-    survey: Mapped[Optional[Survey]] = relationship(back_populates="comments")
+    post: Mapped[Post | None] = relationship(back_populates="comments")
+    survey: Mapped[Survey | None] = relationship(back_populates="comments")
 
     __table_args__ = (
         CheckConstraint(

@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Optional
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -15,14 +14,14 @@ class CommentUpdate(CommentCreate):
 class CommentResponse(BaseModel):
     id: int
     creator_id: int
-    post_id: Optional[int] = None
-    survey_id: Optional[int] = None
+    post_id: int | None = None
+    survey_id: int | None = None
 
     content: str = Field(min_length=1, max_length=200)
 
     created_at: datetime
     edited: bool
-    edited_at: Optional[datetime] = None
+    edited_at: datetime | None = None
 
     creator: UserPublic
 

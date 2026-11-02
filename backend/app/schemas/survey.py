@@ -1,5 +1,4 @@
 from datetime import datetime
-from typing import Dict
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -47,7 +46,7 @@ class SurveyResponse(SurveyBase):
     creator_id: int
     created_at: datetime
     creator: UserPublic | None = None
-    results: Dict[str, int] | None = None
+    results: dict[str, int] | None = None
 
 
 class SurveyVote(BaseModel):

@@ -1,5 +1,5 @@
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SqlEnum
@@ -36,12 +36,12 @@ class Post(Base):
     visibility: Mapped[Visibility] = mapped_column(
         SqlEnum(Visibility), nullable=False, default=lambda: Visibility.PUBLIC
     )
-    group_id: Mapped[Optional[int]] = mapped_column(
+    group_id: Mapped[int | None] = mapped_column(
         ForeignKey("group.id"),
         nullable=True,
     )
 
-    group: Mapped[Optional[Group]] = relationship(back_populates="posts")
+    group: Mapped[Group | None] = relationship(back_populates="posts")
     creator: Mapped[User] = relationship(back_populates="posts")
     comments: Mapped[list[Comment]] = relationship(
         back_populates="post", cascade="all, delete", passive_deletes=True

@@ -12,7 +12,7 @@ from ..image_utils import process_post_image
 from ..models.comment import Comment
 from ..models.post import Post
 from ..pagination import PaginationParams
-from ..permissions import has_edit_permission, has_view_permission
+from ..permissions import has_edit_permission
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.post import PostCreate, PostResponse, PostUpdate
 from ..schemas.user import UserPrivate

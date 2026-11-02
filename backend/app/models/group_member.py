@@ -1,15 +1,11 @@
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import DateTime, ForeignKey, Integer, String, Text, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, Integer
 from sqlalchemy import Enum as SqlEnum
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column
 
 from ..db import Base
 from ..types import Role
-
-if TYPE_CHECKING:
-    pass
 
 
 class GroupMember(Base):

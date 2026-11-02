@@ -3,10 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
-from ..permissions import has_edit_permission
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency
 from ..models import Comment
+from ..permissions import has_edit_permission
 from ..schemas.comment import CommentResponse, CommentUpdate
 from ..schemas.user import UserPrivate
 
