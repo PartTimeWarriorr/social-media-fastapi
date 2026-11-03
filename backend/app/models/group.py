@@ -33,7 +33,6 @@ class Group(Base):
 
     posts: Mapped[list[Post]] = relationship(back_populates="group")
     surveys: Mapped[list[Survey]] = relationship(back_populates="group")
-    # users: Mapped[list[User]] = relationship(back_populates="groups")
     memberships: Mapped[list[GroupMember]] = relationship(
         back_populates="group", cascade="all ,delete-orphan"
     )
