@@ -1,49 +1,275 @@
-from app.schemas.group import GroupCreate, GroupResponse
-from app.schemas.user import UserPublic
-from fastapi import APIRouter, status
+from typing import Annotated
+
+from app.auth import get_current_user
+from app.db import AsyncDatabaseDependency
+from app.image_utils import ImageType, process_image
+from app.models import Group, GroupMember
+from app.permissions import has_moderator_role, has_owner_role
+from app.queries import get_group_by_id, get_group_membership, get_user_by_id
+from app.schemas.group import (
+    GroupCreate,
+    GroupMemberResponse,
+    GroupMemberUpdate,
+    GroupResponse,
+    GroupUpdate,
+)
+from app.schemas.user import UserPrivate, UserPublicMember
+from app.types import Role
+from fastapi import APIRouter, Depends, File, HTTPException, status
+from PIL import UnidentifiedImageError
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import selectinload
+from starlette.concurrency import run_in_threadpool
 
 group_router = APIRouter(prefix="/group", tags=["group"])
 
 
 @group_router.get("/{group_id}", response_model=GroupResponse)
-async def get_group():
-    pass
+async def get_group(
+    group_id: int,
+    current_user: Annotated[
+        UserPrivate,
+        Depends(get_current_user),
+    ],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    membership = await get_group_membership(current_user.id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            detail="You're not a member of this group",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    return group
 
 
 @group_router.post("/", response_model=GroupResponse)
-async def create_group():
-    pass
+async def create_group(
+    group_dict: Annotated[GroupCreate, File()],
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    content = group_dict.icon.read()
+
+    try:
+        filename = await run_in_threadpool(
+            process_image, content=content, image_type=ImageType.GROUP_PIC
+        )
+    except UnidentifiedImageError as err:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Invalid image file. Please upload a valid image.",
+        ) from err
+    new_group = Group(
+        name=group_dict.name,
+        description=group_dict.description,
+        image_file=filename,
+        creator_id=current_user.id,
+    )
+
+    db.add(new_group)
+    await db.commit()
+
+    return new_group
 
 
 @group_router.patch("/{group_id}", response_model=GroupResponse)
-async def update_group():
-    pass
+async def update_group(
+    group_id: int,
+    group_dict: GroupUpdate,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    await has_moderator_role(current_user.id, group_id, db)
+
+    update_data = group_dict.model_dump(exclude_unset=True)
+    for field, val in update_data.items():
+        setattr(group, field, val)
+
+    await db.commit()
+    await db.refresh(group)
+    return group
 
 
 @group_router.delete("/{group_id}", status_code=status.HTTP_202_ACCEPTED)
-async def delete_group():
-    pass
+async def delete_group(
+    group_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    await has_owner_role(current_user.id, group_id, db)
+
+    await db.delete(group)
+    await db.commit()
 
 
-@group_router.get("/{group_id}/members", response_model=list[UserPublic])
-async def get_group_members():
-    pass
+@group_router.get("/{group_id}/members", response_model=list[UserPublicMember])
+async def get_group_members(
+    group_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    membership = await get_group_membership(current_user.id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            detail="You're not a member of this group",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    result = await db.execute(
+        select(GroupMember)
+        .where(GroupMember.group_id == group_id)
+        .options(selectinload(GroupMember.user))
+    )
+    rows = result.scalars().all()
+
+    users = [UserPublicMember(role=row.role, **row.user) for row in rows]
+
+    return users
 
 
-@group_router.post("/{group_id}/members/{user_id}", status_code=status.HTTP_201_CREATED)
-async def add_member():
-    pass
+@group_router.post("/{group_id}/members/{user_id}", response_model=GroupMemberResponse)
+async def add_member(
+    group_id: int,
+    user_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    user = await get_user_by_id(user_id, db)
+    if user is None:
+        raise HTTPException(
+            detail="User not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    await has_moderator_role(current_user.user_id, group_id, db)
+
+    new_membership = GroupMember(
+        user_id=user_id,
+        group_id=group_id,
+        role=Role.MEMBER,
+    )
+    db.add(new_membership)
+
+    try:
+        await db.commit()
+    except IntegrityError:
+        await db.rollback()
+
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="User is already a member of this group",
+        )
+
+    return new_membership
 
 
-@group_router.patch(
-    "/{group_id}/members/{user_id}", status_code=status.HTTP_201_CREATED
-)
-async def change_member_role():
-    pass
+@group_router.patch("/{group_id}/members/{user_id}", response_model=GroupMemberResponse)
+async def change_member_role(
+    group_id: int,
+    user_id: int,
+    group_member_dict: GroupMemberUpdate,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    user = await get_user_by_id(user_id, db)
+    if user is None:
+        raise HTTPException(
+            detail="User not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+    if user_id == current_user.id:
+        raise HTTPException(
+            detail="Cannot change own role", status_code=status.HTTP_400_BAD_REQUEST
+        )
+
+    await has_moderator_role(current_user.user_id, group_id, db)
+
+    membership = await get_group_membership(user_id, group_id, db)
+
+    if membership.role == Role.OWNER:
+        raise HTTPException(
+            detail="Cannot change group owner's role",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    membership.role = group_member_dict.role
+
+    await db.commit()
+
+    return membership
 
 
 @group_router.delete(
     "/{group_id}/members/{user_id}", status_code=status.HTTP_202_ACCEPTED
 )
-async def remove_member():
-    pass
+async def remove_member(
+    group_id: int,
+    user_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    user = await get_user_by_id(user_id, db)
+    if user is None:
+        raise HTTPException(
+            detail="User not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+    if user_id == current_user.id:
+        raise HTTPException(
+            detail="Cannot remove self from group",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    await has_moderator_role(current_user.user_id, group_id, db)
+
+    membership = await get_group_membership(user_id, group_id, db)
+
+    if membership.role in [Role.OWNER, Role.MODERATOR]:
+        raise HTTPException(
+            detail="Cannot remove member",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+    await db.delete(membership)
+    await db.commit()

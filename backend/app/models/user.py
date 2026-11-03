@@ -7,6 +7,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db import Base
 
 if TYPE_CHECKING:
+    from app.models import GroupMember
+
     from backend.app.models.comment import Comment
     from backend.app.models.group import Group
     from backend.app.models.post import Post
@@ -34,6 +36,7 @@ class User(Base):
     surveys: Mapped[list[Survey]] = relationship(back_populates="creator")
     comments: Mapped[list[Comment]] = relationship(back_populates="creator")
     groups: Mapped[list[Group]] = relationship(back_populates="users")
+    memberships: Mapped[list[GroupMember]] = relationship(back_populates="users")
 
     @property
     def image_path(self) -> str:

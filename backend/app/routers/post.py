@@ -15,7 +15,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ..auth import get_current_user, get_current_user_optional
 from ..db import AsyncDatabaseDependency
-from ..image_utils import process_post_image
+from ..image_utils import ImageType, process_image
 from ..models.comment import Comment
 from ..models.post import Post
 from ..pagination import PaginationParams
@@ -79,7 +79,9 @@ async def create_post(
     content = await post_dict.image.read()
 
     try:
-        filename = await run_in_threadpool(process_post_image, content=content)
+        filename = await run_in_threadpool(
+            process_image, content=content, image_type=ImageType.POST_IMAGE
+        )
     except UnidentifiedImageError as err:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,

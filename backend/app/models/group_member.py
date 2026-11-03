@@ -1,11 +1,15 @@
 from datetime import UTC, datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import DateTime, ForeignKey, Integer
 from sqlalchemy import Enum as SqlEnum
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from ..db import Base
 from ..types import Role
+
+if TYPE_CHECKING:
+    from app.models import User
 
 
 class GroupMember(Base):
@@ -24,3 +28,5 @@ class GroupMember(Base):
     joined_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
+
+    user: Mapped[User] = relationship(back_populates="memberships")

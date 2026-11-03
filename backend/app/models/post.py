@@ -49,4 +49,4 @@ class Post(Base):
 
     @property
     def image_path(self) -> str:
-        return "path/to/image/"
+        return f"media/profile_pics/{self.image_file}"

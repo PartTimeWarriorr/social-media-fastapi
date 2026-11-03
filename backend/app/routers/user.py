@@ -18,7 +18,7 @@ from ..auth import (
     get_password_hash,
 )
 from ..db import AsyncDatabaseDependency
-from ..image_utils import delete_profile_image, process_profile_image
+from ..image_utils import ImageType, delete_image, process_image
 from ..models.post import Post
 from ..models.user import User
 from ..permissions import has_edit_permission
@@ -115,7 +115,7 @@ async def delete_user(
     await db.commit()
 
     if old_filename:
-        delete_profile_image(old_filename)
+        delete_image(old_filename, ImageType.PROFILE_PIC)
 
 
 @user_router.get("/{user_id}/posts", response_model=list[PostResponse])
@@ -168,7 +168,9 @@ async def update_profile_picture(
     # check if file size is within bounds
 
     try:
-        new_filename = await run_in_threadpool(process_profile_image, content)
+        new_filename = await run_in_threadpool(
+            process_image, content=content, image_type=ImageType.PROFILE_PIC
+        )
     except UnidentifiedImageError as err:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -182,7 +184,7 @@ async def update_profile_picture(
     await db.refresh(current_user)
 
     if old_filename:
-        delete_profile_image(old_filename)
+        delete_image(old_filename, ImageType.PROFILE_PIC)
 
     return current_user
 
@@ -209,7 +211,7 @@ async def delete_profile_picture(
     await db.commit()
     await db.refresh(current_user)
 
-    delete_profile_image(old_filename)
+    delete_image(old_filename, ImageType.PROFILE_PIC)
     return current_user
 
 

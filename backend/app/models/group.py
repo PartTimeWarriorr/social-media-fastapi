@@ -17,7 +17,9 @@ class Group(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     name: Mapped[str] = mapped_column(String(50), nullable=False)
-    icon: Mapped[str | None] = mapped_column(String(250), nullable=True, default=None)
+    image_file: Mapped[str | None] = mapped_column(
+        String(250), nullable=True, default=None
+    )
     creator_id: Mapped[int] = mapped_column(
         ForeignKey("user.id"),
         nullable=False,
@@ -32,3 +34,7 @@ class Group(Base):
     posts: Mapped[list[Post]] = relationship(back_populates="group")
     surveys: Mapped[list[Survey]] = relationship(back_populates="group")
     users: Mapped[list[User]] = relationship(back_populates="groups")
+
+    @property
+    def image_path(self) -> str:
+        return f"media/profile_pics/{self.image_file}"

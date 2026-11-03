@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from app.db import create_tables, delete_tables, dispose  # noqa: F401
 from app.models import Post, Survey, SurveyOption, User  # noqa: F401
 from app.routers.comment import comment_router
+from app.routers.group import group_router
 from app.routers.post import post_router
 from app.routers.survey import survey_router
 from app.routers.user import user_router
@@ -29,6 +30,7 @@ app.include_router(user_router)
 app.include_router(post_router)
 app.include_router(survey_router)
 app.include_router(comment_router)
+app.include_router(group_router)
 
 app.mount("/media", StaticFiles(directory="media"), name="media")
 app.add_middleware(
