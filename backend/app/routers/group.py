@@ -77,6 +77,12 @@ async def create_group(
     db.add(new_group)
     await db.commit()
 
+    new_membership = GroupMember(
+        user_id=current_user.id, group_id=new_group.id, role=Role.OWNER
+    )
+    db.add(new_membership)
+    await db.commit()
+
     return new_group
 
 
