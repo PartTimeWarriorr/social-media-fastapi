@@ -8,6 +8,14 @@ from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class GroupMemberResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    joined_at: datetime
+    user_id: int
+    group_id: int
+    role: Role
+
+
 class GroupBase(BaseModel):
     name: str = Field(min_length=1, max_length=50)
     description: str = Field(min_length=1)
@@ -18,9 +26,9 @@ class GroupResponse(GroupBase):
     id: int
     creator_id: int
     created_at: datetime
-    posts: list[PostResponse]
-    surveys: list[SurveyResponse]
-    users: list[UserPublic]
+    posts: list[PostResponse] = Field(default_factory=[])
+    surveys: list[SurveyResponse] = Field(default_factory=[])
+    memberships: list[GroupMemberResponse] = Field(default_factory=[])
 
 
 class GroupCreate(BaseModel):
@@ -35,11 +43,4 @@ class GroupUpdate(BaseModel):
 
 
 class GroupMemberUpdate(BaseModel):
-    role: Role
-
-class GroupMemberResponse(BaseModel):
-    id: int
-    joined_at: datetime
-    user_id: int
-    group_id: int
     role: Role

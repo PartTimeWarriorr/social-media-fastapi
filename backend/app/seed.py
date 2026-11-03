@@ -1,7 +1,8 @@
+from app.auth import get_password_hash
 from app.types import Role, Visibility
 from sqlalchemy import select
 
-from ..config import settings
+from .config import settings
 from .db import AsyncSessionLocal
 from .models import Comment, Group, GroupMember, Post, Survey, SurveyOption, User
 
@@ -17,7 +18,7 @@ async def create_admin():
         admin = User(
             name="Admin",
             email="admin@test.com",
-            password=settings.admin_pass,
+            password=settings.admin_pass.get_secret_value(),
             is_admin=True,
         )
 
@@ -31,13 +32,13 @@ async def create_data():
             user_1 = User(
                 name="George",
                 email="george@proton.com",
-                password="12345678",
+                password=get_password_hash("12345678"),
                 is_admin=False,
             )
             user_2 = User(
                 name="Ringo",
                 email="ringo@proton.com",
-                password="87654321",
+                password=get_password_hash("87654321"),
                 is_admin=False,
             )
             db.add(user_1)

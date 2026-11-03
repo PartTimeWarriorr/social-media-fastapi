@@ -71,7 +71,7 @@ async def update_user(
     if not has_edit_permission(current_user, user.id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            details="Missing permission to edit user",
+            detail="Missing permission to edit user",
         )
 
     update_data = user_dict.model_dump(exclude_unset=True)
@@ -106,7 +106,7 @@ async def delete_user(
     if not has_edit_permission(current_user, user.id):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            details="Missing permission to delete user",
+            detail="Missing permission to delete user",
         )
 
     old_filename = user.image_file

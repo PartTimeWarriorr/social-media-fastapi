@@ -56,7 +56,7 @@ async def create_group(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
-    content = group_dict.icon.read()
+    content = await group_dict.icon.read()
 
     try:
         filename = await run_in_threadpool(
@@ -75,13 +75,14 @@ async def create_group(
     )
 
     db.add(new_group)
-    await db.commit()
+    await db.flush()
 
     new_membership = GroupMember(
         user_id=current_user.id, group_id=new_group.id, role=Role.OWNER
     )
     db.add(new_membership)
     await db.commit()
+    await db.refresh(new_group, attribute_names=["posts", "surveys", "memberships"])
 
     return new_group
 

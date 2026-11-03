@@ -7,6 +7,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from ..db import Base
 
 if TYPE_CHECKING:
+    from models.group_member import GroupMember
     from models.post import Post
     from models.survey import Survey
     from models.user import User
@@ -33,7 +34,10 @@ class Group(Base):
 
     posts: Mapped[list[Post]] = relationship(back_populates="group")
     surveys: Mapped[list[Survey]] = relationship(back_populates="group")
-    users: Mapped[list[User]] = relationship(back_populates="groups")
+    # users: Mapped[list[User]] = relationship(back_populates="groups")
+    memberships: Mapped[list[GroupMember]] = relationship(
+        back_populates="group", cascade="all ,delete-orphan"
+    )
 
     @property
     def image_path(self) -> str:

@@ -30,13 +30,12 @@ class User(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
     )
-    is_admin: bool = mapped_column(Boolean, nullable=False)
+    is_admin: Mapped[bool] = mapped_column(Boolean, nullable=False)
 
     posts: Mapped[list[Post]] = relationship(back_populates="creator")
     surveys: Mapped[list[Survey]] = relationship(back_populates="creator")
     comments: Mapped[list[Comment]] = relationship(back_populates="creator")
-    groups: Mapped[list[Group]] = relationship(back_populates="users")
-    memberships: Mapped[list[GroupMember]] = relationship(back_populates="users")
+    memberships: Mapped[list[GroupMember]] = relationship(back_populates="user")
 
     @property
     def image_path(self) -> str:

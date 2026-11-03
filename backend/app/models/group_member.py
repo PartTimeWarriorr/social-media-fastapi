@@ -9,7 +9,7 @@ from ..db import Base
 from ..types import Role
 
 if TYPE_CHECKING:
-    from app.models import User
+    from app.models import Group, User
 
 
 class GroupMember(Base):
@@ -30,3 +30,4 @@ class GroupMember(Base):
     )
 
     user: Mapped[User] = relationship(back_populates="memberships")
+    group: Mapped[Group] = relationship(back_populates="memberships")

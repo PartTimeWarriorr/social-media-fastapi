@@ -9,7 +9,7 @@ from pwdlib import PasswordHash
 from pydantic import BaseModel
 from sqlmodel import select
 
-from ..config import settings
+from .config import settings
 from .db import AsyncDatabaseDependency
 from .models.user import User
 
@@ -61,7 +61,7 @@ def create_access_token(data: dict) -> Token:
         }
     )
     encoded_jwt = jwt.encode(
-        to_encode, settings.secret_key, algorithm=settings.algorithm
+        to_encode, settings.secret_key.get_secret_value(), algorithm=settings.algorithm
     )
     return encoded_jwt
 
@@ -77,7 +77,9 @@ async def get_current_user(
 
     try:
         payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
+            token,
+            settings.secret_key.get_secret_value(),
+            algorithms=[settings.algorithm],
         )
         username = payload.get("sub")
         if username is None:
@@ -109,7 +111,9 @@ async def get_current_user_optional(
 
     try:
         payload = jwt.decode(
-            token, settings.secret_key, algorithms=[settings.algorithm]
+            token,
+            settings.secret_key.get_secret_value(),
+            algorithms=[settings.algorithm],
         )
         username = payload.get("sub")
         if username is None:
