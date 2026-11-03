@@ -248,7 +248,14 @@ async def change_member_role(
             status_code=status.HTTP_400_BAD_REQUEST,
         )
 
-    membership.role = group_member_dict.role
+    new_role = group_member_dict.role
+    if new_role == Role.OWNER:
+        raise HTTPException(
+            detail="Cannot assign owner role",
+            status_code=status.HTTP_400_BAD_REQUEST
+        )
+
+    membership.role = new_role
 
     await db.commit()
 

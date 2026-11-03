@@ -34,7 +34,9 @@ class Post(Base):
     )
 
     visibility: Mapped[Visibility] = mapped_column(
-        SqlEnum(Visibility), nullable=False, default=lambda: Visibility.PUBLIC
+        SqlEnum(Visibility, values_callable=lambda t: [str(item.value) for item in t]),
+        nullable=False,
+        default=lambda: Visibility.PUBLIC,
     )
     group_id: Mapped[int | None] = mapped_column(
         ForeignKey("group.id"),

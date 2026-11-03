@@ -59,6 +59,20 @@ async def create_data():
             db.add(group_member)
             await db.flush()
 
+            group = Group(
+                name="Ringo's lonely hearts club band",
+                creator_id=user_2.id,
+                description="billy shears"
+            )
+            db.add(group)
+            await db.flush()
+
+            group_member = GroupMember(
+                user_id=user_2.id, group_id=group.id, role=Role.OWNER
+            )
+            db.add(group_member)
+            await db.flush()
+
             post_1 = Post(
                 title="This is my first post",
                 visibility=Visibility.PRIVATE,

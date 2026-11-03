@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Integer
+from sqlalchemy import DateTime, ForeignKey, Index, Integer
 from sqlalchemy import Enum as SqlEnum
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -31,3 +31,12 @@ class GroupMember(Base):
 
     user: Mapped[User] = relationship(back_populates="memberships")
     group: Mapped[Group] = relationship(back_populates="memberships")
+
+    __table_args__ = (
+        Index(
+            "unique_group_owner",
+            "group_id",
+            unique=True,
+            postgresql_where=(role == Role.OWNER),
+        ),
+    )
