@@ -34,6 +34,19 @@ async def get_group_by_id(group_id: int, db: AsyncSession) -> Group:
     return result.scalars().first()
 
 
+async def get_group_detailed_by_id(group_id: int, db: AsyncSession) -> Group:
+    result = await db.execute(
+        select(Group)
+        .where(Group.id == group_id)
+        .options(
+            selectinload(Group.posts),
+            selectinload(Group.surveys),
+            selectinload(Group.memberships),
+        )
+    )
+    return result.scalars().first()
+
+
 async def get_user_by_id(user_id: int, db: AsyncSession) -> User:
     result = await db.execute(select(User).where(User.id == user_id))
     return result.scalars().first()

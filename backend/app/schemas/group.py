@@ -37,8 +37,8 @@ class GroupCreate(BaseModel):
 
 
 class GroupUpdate(BaseModel):
-    name: str | None = Field(min_length=1, max_length=50)
-    description: str | None = Field(min_length=1)
+    name: str | None = Field(default=None, min_length=1, max_length=50)
+    description: str | None = Field(default=None, min_length=1)
 
 
 class GroupMemberUpdate(BaseModel):

@@ -51,8 +51,10 @@ class Post(Base):
     def image_path(self) -> str:
         return f"media/profile_pics/{self.image_file}"
 
-    __table_args__ = CheckConstraint(
-        "group_id IS NOT NULL AND visibility = 'private' OR",
-        "group_id IS NULL AND visibility = 'public'",
-        name="check_private_post_has_group_id",
+    __table_args__ = (
+        CheckConstraint(
+            "(group_id IS NOT NULL AND visibility = 'private') OR"
+            "(group_id IS NULL AND visibility = 'public')",
+            name="check_private_post_has_group_id",
+        ),
     )

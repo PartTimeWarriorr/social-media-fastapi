@@ -56,8 +56,10 @@ class Survey(Base):
         back_populates="survey", cascade="all, delete", passive_deletes=True
     )
 
-    __table_args__ = CheckConstraint(
-        "group_id IS NOT NULL AND visibility = 'private' OR",
-        "group_id IS NULL AND visibility = 'public'",
-        name="check_private_survey_has_group_id",
+    __table_args__ = (
+        CheckConstraint(
+            "(group_id IS NOT NULL AND visibility = 'private') OR"
+            "(group_id IS NULL AND visibility = 'public')",
+            name="check_private_survey_has_group_id",
+        ),
     )

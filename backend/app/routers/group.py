@@ -5,7 +5,12 @@ from app.db import AsyncDatabaseDependency
 from app.image_utils import ImageType, process_image
 from app.models import Group, GroupMember
 from app.permissions import has_moderator_role, has_owner_role
-from app.queries import get_group_by_id, get_group_membership, get_user_by_id
+from app.queries import (
+    get_group_by_id,
+    get_group_detailed_by_id,
+    get_group_membership,
+    get_user_by_id,
+)
 from app.schemas.group import (
     GroupCreate,
     GroupMemberResponse,
@@ -13,7 +18,7 @@ from app.schemas.group import (
     GroupResponse,
     GroupUpdate,
 )
-from app.schemas.user import UserPrivate, UserPublicMember
+from app.schemas.user import UserPrivate, UserPublic, UserPublicMember
 from app.types import Role
 from fastapi import APIRouter, Depends, File, HTTPException, status
 from PIL import UnidentifiedImageError
@@ -34,7 +39,7 @@ async def get_group(
     ],
     db: AsyncDatabaseDependency,
 ):
-    group = await get_group_by_id(group_id, db)
+    group = await get_group_detailed_by_id(group_id, db)
     if group is None:
         raise HTTPException(
             detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
@@ -94,7 +99,7 @@ async def update_group(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
-    group = await get_group_by_id(group_id, db)
+    group = await get_group_detailed_by_id(group_id, db)
     if group is None:
         raise HTTPException(
             detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
@@ -155,7 +160,10 @@ async def get_group_members(
     )
     rows = result.scalars().all()
 
-    users = [UserPublicMember(role=row.role, **row.user) for row in rows]
+    users = [
+        UserPublic.model_validate(row.user).model_copy(update={"role": row.role})
+        for row in rows
+    ]
 
     return users
 
@@ -179,7 +187,7 @@ async def add_member(
             detail="User not found", status_code=status.HTTP_404_NOT_FOUND
         )
 
-    await has_moderator_role(current_user.user_id, group_id, db)
+    await has_moderator_role(current_user.id, group_id, db)
 
     new_membership = GroupMember(
         user_id=user_id,
@@ -201,6 +209,7 @@ async def add_member(
     return new_membership
 
 
+# TODO: Moderators currently immune to getting their role removed and getting removed from the group
 @group_router.patch("/{group_id}/members/{user_id}", response_model=GroupMemberResponse)
 async def change_member_role(
     group_id: int,
@@ -225,7 +234,7 @@ async def change_member_role(
             detail="Cannot change own role", status_code=status.HTTP_400_BAD_REQUEST
         )
 
-    await has_moderator_role(current_user.user_id, group_id, db)
+    await has_moderator_role(current_user.id, group_id, db)
 
     membership = await get_group_membership(user_id, group_id, db)
 
@@ -268,11 +277,11 @@ async def remove_member(
             status_code=status.HTTP_400_BAD_REQUEST,
         )
 
-    await has_moderator_role(current_user.user_id, group_id, db)
+    await has_moderator_role(current_user.id, group_id, db)
 
     membership = await get_group_membership(user_id, group_id, db)
 
-    if membership.role in [Role.OWNER, Role.MODERATOR]:
+    if membership.role in [Role.OWNER]:
         raise HTTPException(
             detail="Cannot remove member",
             status_code=status.HTTP_400_BAD_REQUEST,
