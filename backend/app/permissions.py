@@ -63,7 +63,7 @@ async def has_owner_role(user_id: int, group_id: int, db: AsyncSession):
     if membership.user.is_admin:
         return
 
-    if membership.role == Role.OWNER:
+    if membership.role != Role.OWNER:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing owner permissions"
         )

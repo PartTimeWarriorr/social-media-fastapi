@@ -209,7 +209,6 @@ async def add_member(
     return new_membership
 
 
-# TODO: Moderators currently immune to getting their role removed and getting removed from the group
 @group_router.patch("/{group_id}/members/{user_id}", response_model=GroupMemberResponse)
 async def change_member_role(
     group_id: int,
@@ -237,6 +236,11 @@ async def change_member_role(
     await has_moderator_role(current_user.id, group_id, db)
 
     membership = await get_group_membership(user_id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            details="User is not a member of this group",
+        )
 
     if membership.role == Role.OWNER:
         raise HTTPException(
@@ -280,12 +284,20 @@ async def remove_member(
     await has_moderator_role(current_user.id, group_id, db)
 
     membership = await get_group_membership(user_id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            details="User is not a member of this group",
+        )
 
-    if membership.role in [Role.OWNER]:
+    if membership.role == Role.OWNER:
         raise HTTPException(
             detail="Cannot remove member",
             status_code=status.HTTP_400_BAD_REQUEST,
         )
+
+    if membership.role == Role.MODERATOR:
+        await has_owner_role(current_user.id, group_id, db)
 
     await db.delete(membership)
     await db.commit()
