@@ -2,7 +2,6 @@ from datetime import datetime
 
 from app.schemas.post import PostResponse
 from app.schemas.survey import SurveyResponse
-from app.schemas.user import UserPublic
 from app.types import Role
 from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field

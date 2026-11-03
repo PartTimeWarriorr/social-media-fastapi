@@ -46,10 +46,11 @@ async def has_moderator_role(user_id: int, group_id: int, db: AsyncSession):
     if membership.role not in [Role.MODERATOR, Role.OWNER]:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing moderator permissions"
+            detail="Missing moderator permissions",
         )
 
     return
+
 
 async def has_owner_role(user_id: int, group_id: int, db: AsyncSession):
     membership = await get_group_membership_inc_user(user_id, group_id, db)
@@ -64,8 +65,7 @@ async def has_owner_role(user_id: int, group_id: int, db: AsyncSession):
 
     if membership.role == Role.OWNER:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Missing owner permissions"
+            status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing owner permissions"
         )
 
     return

@@ -10,7 +10,6 @@ if TYPE_CHECKING:
     from models.group_member import GroupMember
     from models.post import Post
     from models.survey import Survey
-    from models.user import User
 
 
 class Group(Base):

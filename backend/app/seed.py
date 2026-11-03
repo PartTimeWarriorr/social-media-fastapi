@@ -4,7 +4,7 @@ from sqlalchemy import select
 
 from .config import settings
 from .db import AsyncSessionLocal
-from .models import Comment, Group, GroupMember, Post, Survey, SurveyOption, User
+from .models import Group, GroupMember, Post, Survey, SurveyOption, User
 
 
 async def create_admin():

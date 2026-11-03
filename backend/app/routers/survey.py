@@ -1,13 +1,14 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
-from app.pagination import PaginationParams
-from app.types import Visibility
 from fastapi import APIRouter, Depends, status
 from fastapi.exceptions import HTTPException
 from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
+
+from app.pagination import PaginationParams
+from app.types import Visibility
 
 from ..auth import get_current_user, get_current_user_optional
 from ..db import AsyncDatabaseDependency

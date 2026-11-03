@@ -1,6 +1,5 @@
 from contextlib import asynccontextmanager
 
-from app.config import settings
 from app.db import create_tables, delete_tables, dispose  # noqa: F401
 from app.models import Post, Survey, SurveyOption, User  # noqa: F401
 from app.routers.comment import comment_router
@@ -18,12 +17,12 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await delete_tables()
+    # await delete_tables()
+    await dispose()
     await create_tables()
 
     await create_admin()
     await create_data()
-    print(settings)
 
     yield
     # await create_tables()

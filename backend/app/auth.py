@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 import jwt
@@ -56,7 +56,7 @@ def create_access_token(data: dict) -> Token:
     to_encode = data.copy()
     to_encode.update(
         {
-            "exp": datetime.now(timezone.utc)
+            "exp": datetime.now(UTC)
             + timedelta(minutes=settings.token_expires_default_minutes)
         }
     )
