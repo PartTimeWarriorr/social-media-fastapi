@@ -2,7 +2,7 @@ from sqlalchemy import select
 
 from ..config import settings
 from .db import AsyncSessionLocal
-from .models import User
+from .models import Comment, Group, GroupMember, Post, Survey, SurveyOption, User
 
 
 async def create_admin():
@@ -22,3 +22,39 @@ async def create_admin():
 
         db.add(admin)
         await db.commit()
+
+
+async def create_data():
+    async with AsyncSessionLocal() as db:
+        user_1 = User(
+            name="George",
+            email="george@proton.com",
+            password="12345678",
+            is_admin=False,
+        )
+        user_2 = User(
+            name="Ringo",
+            email="ringo@proton.com",
+            password="87654321",
+            is_admin=False,
+        )
+        db.add(user_1)
+        db.add(user_2)
+        await db.flush()
+
+        group = Group(
+            name="George's group",
+            creator_id=user_1.id,
+            description="This is a very detailed description.",
+        )
+        db.add(group)
+        await db.flush()
+
+        group_member = GroupMember(
+            user_id=user_1.id
+        )
+
+        # post_1 = Post(
+        #     name="This is my first post",
+
+        # )
