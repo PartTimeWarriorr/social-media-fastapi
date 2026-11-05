@@ -1,7 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, HTTPException, UploadFile, status
+from fastapi import Depends, HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from fastapi.routing import APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
@@ -140,12 +140,16 @@ async def get_user_posts(
 
 @user_router.get("/{user_id}/picture", response_class=FileResponse)
 async def get_profile_picture(user_id: int, db: AsyncDatabaseDependency):
-    # result = await db.execute(select(User.image_path).where(User.id == user_id))
-    # image_path = result.scalars.first()
     result = await db.execute(select(User).where(User.id == user_id))
-    image_path = Path(result.scalar().image_path)
+    user = result.scalars().first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No user with id {user_id} found.",
+        )
+    image_path = Path(user.image_path)
     if not image_path.is_file():
-        print("WHOOPS")
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return FileResponse(path=image_path)
 

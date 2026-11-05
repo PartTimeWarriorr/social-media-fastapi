@@ -8,7 +8,7 @@ from app.permissions import (
     can_view_resource,
 )
 from app.types import Visibility
-from fastapi import APIRouter, Depends, File, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
 from sqlalchemy import select
@@ -72,9 +72,15 @@ async def get_public_posts(
 @post_router.get("/{post_id}/picture", response_class=FileResponse)
 async def get_post_picture(post_id: int, db: AsyncDatabaseDependency):
     result = await db.execute(select(Post).where(Post.id == post_id))
-    image_path = Path(result.scalar().image_path)
+    post = result.scalars().first()
+    if post is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No post with id {post_id} found.",
+        )
+    image_path = Path(post.image_path)
     if not image_path.is_file():
-        print("WHOOPS")
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
 
     return FileResponse(path=image_path)
 
