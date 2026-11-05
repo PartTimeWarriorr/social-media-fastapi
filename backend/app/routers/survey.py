@@ -1,14 +1,13 @@
 from datetime import UTC, datetime
 from typing import Annotated
 
+from app.pagination import PaginationParams
+from app.types import Visibility
 from fastapi import APIRouter, Depends, status
 from fastapi.exceptions import HTTPException
 from sqlalchemy import and_, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
-
-from app.pagination import PaginationParams
-from app.types import Visibility
 
 from ..auth import get_current_user, get_current_user_optional
 from ..db import AsyncDatabaseDependency
@@ -67,7 +66,7 @@ async def get_public_surveys(
     result = await db.execute(
         select(Survey)
         .where(Survey.visibility == Visibility.PUBLIC)
-        .options(selectinload(Survey.creator))
+        .options(selectinload(Survey.creator), selectinload(Survey.options))
         .offset((pagination_params.page - 1) * pagination_params.limit)
         .limit(pagination_params.limit)
     )
@@ -107,7 +106,11 @@ async def update_survey(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
-    result = await db.execute(select(Survey).where(Survey.id == survey_id))
+    result = await db.execute(
+        select(Survey)
+        .where(Survey.id == survey_id)
+        .options(selectinload(Survey.creator), selectinload(Survey.options))
+    )
     existing_survey = result.scalars().first()
     if existing_survey is None:
         raise HTTPException(
@@ -120,7 +123,7 @@ async def update_survey(
     )
 
     update_data = survey_dict.model_dump(exclude_unset=True)
-    for field, value in update_data:
+    for field, value in update_data.items():
         setattr(existing_survey, field, value)
 
     existing_survey.edited = True
@@ -160,7 +163,7 @@ async def vote_on_survey(
     db: AsyncDatabaseDependency,
 ):
     result = await db.execute(select(Survey).where(Survey.id == survey_id))
-    survey = await result.scalars().first()
+    survey = result.scalars().first()
 
     if survey is None:
         raise HTTPException(
@@ -215,7 +218,7 @@ async def get_survey_results(
     db: AsyncDatabaseDependency,
 ):
     result = await db.execute(select(Survey).where(Survey.id == survey_id))
-    survey = await result.scalars().first()
+    survey = result.scalars().first()
 
     if survey is None:
         raise HTTPException(
@@ -226,6 +229,7 @@ async def get_survey_results(
 
     result = await db.execute(
         select(
+            SurveyOption.id,
             SurveyOption.survey_id,
             SurveyOption.text,
             func.count(user_survey_option.c.user_id).label("votes"),
@@ -257,17 +261,18 @@ async def get_survey_results(
         for row in rows
     ]
 
-    return SurveyOptionResult(
+    return SurveyResultsResponse(
         survey_id=survey_id,
         title=survey.title,
         total_votes=total_votes,
-        options=options,
+        options=options
     )
 
 
 @survey_router.get("/{survey_id}/comments", response_model=list[CommentResponse])
 async def get_comments(
     survey_id: int,
+    pagination_params: PaginationParams,
     current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
     db: AsyncDatabaseDependency,
 ):
@@ -286,6 +291,8 @@ async def get_comments(
         select(Comment)
         .where(Comment.survey_id == survey_id)
         .options(selectinload(Comment.creator))
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
     )
     comments = result.scalars().all()
 

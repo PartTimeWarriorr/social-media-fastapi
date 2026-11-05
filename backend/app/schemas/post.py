@@ -14,8 +14,8 @@ class PostBase(BaseModel):
 class PostCreate(BaseModel):
     title: str = Form(min_length=1, max_length=100)
     content: str = Form(min_length=1)
-    image: UploadFile = File()
-    group_id: int | None = None
+    image: UploadFile | None = File(None)
+    group_id: int | None = Form(default=None)
 
 
 class PostUpdate(PostBase):
@@ -30,3 +30,4 @@ class PostResponse(PostBase):
     creator_id: int
     created_at: datetime
     creator: UserPublic
+    image_file: str | None

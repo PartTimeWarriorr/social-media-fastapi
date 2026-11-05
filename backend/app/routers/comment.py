@@ -1,10 +1,9 @@
 from typing import Annotated
 
+from app.permissions import can_manage_resource
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
-
-from app.permissions import can_manage_resource
 
 from ..auth import get_current_user
 from ..db import AsyncDatabaseDependency

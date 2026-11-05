@@ -17,8 +17,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await delete_tables()
-    # await dispose()
+    # await delete_tables()
+    await dispose()
     await create_tables()
 
     await create_admin()

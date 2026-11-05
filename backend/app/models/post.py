@@ -51,7 +51,7 @@ class Post(Base):
 
     @property
     def image_path(self) -> str:
-        return f"media/profile_pics/{self.image_file}"
+        return f"media/post_images/{self.image_file}"
 
     __table_args__ = (
         CheckConstraint(

@@ -33,7 +33,10 @@ class SurveyBase(BaseModel):
 
 
 class SurveyCreate(SurveyBase):
-    pass
+    title: str = Field(min_length=1, max_length=100)
+    content: str = Field(min_length=1)
+    options: list[str] = Field(default_factory=list)
+    group_id: int | None = None
 
 
 class SurveyUpdate(BaseModel):

@@ -37,7 +37,7 @@ async def has_moderator_role(user_id: int, group_id: int, db: AsyncSession):
     if membership is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            details="You're not a member of this group",
+            detail="You're not a member of this group",
         )
 
     if membership.user.is_admin:
@@ -57,7 +57,7 @@ async def has_owner_role(user_id: int, group_id: int, db: AsyncSession):
     if membership is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            details="You're not a member of this group",
+            detail="You're not a member of this group",
         )
 
     if membership.user.is_admin:
@@ -81,7 +81,7 @@ async def can_create_resource(
     if membership is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            details="Must be a group member to post",
+            detail="Must be a group member to post",
         )
 
 
@@ -97,7 +97,7 @@ async def can_manage_resource(
     if group_id is None:
         if resource.creator_id != user.id:
             raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED, details="Cannot manage post"
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="Cannot manage post"
             )
 
     if group_id is not None:
@@ -105,7 +105,7 @@ async def can_manage_resource(
         if membership is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                details="Must be a group member to post",
+                detail="Must be a group member to post",
             )
 
         if (
@@ -114,7 +114,7 @@ async def can_manage_resource(
         ):
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
-                details="Cannot manage post",
+                detail="Cannot manage post",
             )
 
 

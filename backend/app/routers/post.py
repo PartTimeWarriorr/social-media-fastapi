@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated
 
 from app.permissions import (
@@ -8,6 +9,7 @@ from app.permissions import (
 )
 from app.types import Visibility
 from fastapi import APIRouter, Depends, File, HTTPException, status
+from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
@@ -67,6 +69,16 @@ async def get_public_posts(
     return posts
 
 
+@post_router.get("/{post_id}/picture", response_class=FileResponse)
+async def get_post_picture(post_id: int, db: AsyncDatabaseDependency):
+    result = await db.execute(select(Post).where(Post.id == post_id))
+    image_path = Path(result.scalar().image_path)
+    if not image_path.is_file():
+        print("WHOOPS")
+
+    return FileResponse(path=image_path)
+
+
 @post_router.post("/", response_model=PostResponse, status_code=status.HTTP_201_CREATED)
 async def create_post(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -76,24 +88,25 @@ async def create_post(
 
     await can_create_resource(db, current_user, post_dict.group_id)
 
-    content = await post_dict.image.read()
+    if post_dict.image:
+        content = await post_dict.image.read()
 
-    try:
-        filename = await run_in_threadpool(
-            process_image, content=content, image_type=ImageType.POST_IMAGE
-        )
-    except UnidentifiedImageError as err:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid image file. Please upload a valid image.",
-        ) from err
+        try:
+            filename = await run_in_threadpool(
+                process_image, content=content, image_type=ImageType.POST_IMAGE
+            )
+        except UnidentifiedImageError as err:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image file. Please upload a valid image.",
+            ) from err
 
     new_post = Post(
         title=post_dict.title,
         content=post_dict.content,
         creator_id=current_user.id,
-        image_file=filename,
-        group_id=post_dict.group_id,
+        image_file=filename if post_dict.image is not None else None,
+        group_id=post_dict.group_id if post_dict.group_id is not None else None,
     )
 
     db.add(new_post)
@@ -153,6 +166,7 @@ async def delete_post(
 @post_router.get("/{post_id}/comments", response_model=list[CommentResponse])
 async def get_comments(
     post_id: int,
+    pagination_params: PaginationParams,
     current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
     db: AsyncDatabaseDependency,
 ):
@@ -171,6 +185,8 @@ async def get_comments(
         select(Comment)
         .where(Comment.post_id == post_id)
         .options(selectinload(Comment.creator))
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
     )
     comments = result.scalars().all()
 
