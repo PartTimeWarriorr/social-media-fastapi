@@ -18,7 +18,12 @@ const PostDetails = () => {
     if (!post) return <p>Post not found.</p>;
 
     // I otdolu shte ima komentari obviously
-    return <Post post={post} />;
+    // return
+    return (
+        <>
+            <Post post={post} />
+        </>
+    );
 };
 
 export default PostDetails;

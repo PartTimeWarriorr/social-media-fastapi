@@ -1,12 +1,13 @@
-import { Button, Container } from "@chakra-ui/react";
+import { HStack } from "@chakra-ui/react";
+import RoutingButton from "./components/buttons/RoutingButton";
 function App() {
     return (
         <>
-            <Container centerContent>
-                <Button variant="surface" colorPalette="teal">
-                    Click
-                </Button>
-            </Container>
+            <HStack m="1rem">
+                <RoutingButton to="feed">Feed</RoutingButton>
+                <RoutingButton to="george">George</RoutingButton>
+                <RoutingButton to="feed">Feed</RoutingButton>
+            </HStack>
         </>
     );
 }

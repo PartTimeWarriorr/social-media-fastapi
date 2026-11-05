@@ -7,6 +7,7 @@ type PostSchema = {
     creator_id: string,
     creator: UserSchema,
     created_at: string,
+    image_file: string
 }
 
 export default PostSchema;
