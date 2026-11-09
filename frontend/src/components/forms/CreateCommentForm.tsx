@@ -2,7 +2,6 @@ import { Button, Textarea } from "@chakra-ui/react";
 import { useState } from "react";
 import type EntityType from "@/types/EntityType";
 import type { CommentSchema } from "@/types/CommentSchemas";
-import { useNavigate } from "react-router";
 
 interface CreateCommentFormProps {
     entityType: EntityType;

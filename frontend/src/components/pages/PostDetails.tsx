@@ -2,7 +2,7 @@ import { useParams } from "react-router";
 import Post from "../entities/Post";
 import type PostParams from "@/types/PostParams";
 import useFetch from "@/hooks/useFetch";
-import { VStack, Box} from "@chakra-ui/react";
+import { Box } from "@chakra-ui/react";
 import type PostSchema from "@/types/PostSchema";
 import CommentSection from "../entities/CommentSection";
 
@@ -24,7 +24,7 @@ const PostDetails = () => {
     return (
         <Box w="100%" m="auto">
             <Post post={post} details={true} />
-            <CommentSection postId={params.id!} entityType={"post"}/>
+            <CommentSection postId={params.id!} entityType={"post"} />
         </Box>
     );
 };
