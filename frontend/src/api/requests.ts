@@ -1,6 +1,7 @@
 import type { CommentSchema } from "@/types/CommentSchemas";
 import type EntityType from "@/types/EntityType";
 import type PostSchema from "@/types/PostSchema";
+import { type SurveyResultsSchema, type SurveySchema } from "@/types/SurveySchemas";
 
 type RequestOptions = Omit<RequestInit, "body"> & {
     body?: unknown;
@@ -11,10 +12,11 @@ const API_URL = "http://localhost:8000";
 
 const apiRequest = async <T>(endpoint: string, options: RequestOptions): Promise<T> => {
     const { body, headers, requireAuth, ...rest } = options;
+    const isFormData = body instanceof FormData;
 
     const requestHeaders = new Headers(headers);
 
-    if (requestHeaders.get("Content-Type") === null) {
+    if (!isFormData && requestHeaders.get("Content-Type") === null) {
         requestHeaders.set("Content-Type", "application/json");
     }
 
@@ -29,7 +31,7 @@ const apiRequest = async <T>(endpoint: string, options: RequestOptions): Promise
 
     const res = await fetch(`${API_URL}${endpoint}`, {
         ...rest,
-        body: body === undefined ? undefined : JSON.stringify(body),
+        body: bodyHelper(body),
         headers: requestHeaders,
     });
 
@@ -43,6 +45,21 @@ const apiRequest = async <T>(endpoint: string, options: RequestOptions): Promise
     }
 
     return res.json();
+};
+
+const bodyHelper = (body?: unknown): BodyInit | undefined => {
+    if (body === undefined) return undefined;
+    if (body instanceof FormData) return body;
+    return JSON.stringify(body);
+};
+
+// Post
+export const createPost = (data: FormData) => {
+    return apiRequest<PostSchema>("/post/", {
+        method: "POST",
+        body: data,
+        requireAuth: true,
+    });
 };
 
 export const updatePost = (id: string, data: { title: string; content: string }) => {
@@ -60,6 +77,7 @@ export const deletePost = (id: string) => {
     });
 };
 
+// Comment
 export const createComment = (id: string, entityType: EntityType, data: { content: string }) => {
     return apiRequest<CommentSchema>(`/${entityType}/${id}`, {
         method: "POST",
@@ -79,6 +97,42 @@ export const updateComment = (id: string, data: { content: string }) => {
 export const deleteComment = (id: string) => {
     return apiRequest<void>(`/comment/${id}`, {
         method: "DELETE",
+        requireAuth: true,
+    });
+};
+
+// Survey
+export const createSurvey = (data: {
+    title: string;
+    content: string;
+    options: Array<string>;
+    groupId?: string;
+}) => {
+    return apiRequest<SurveySchema>("/survey/", {
+        method: "POST",
+        body: data,
+        requireAuth: true,
+    });
+};
+
+export const updateSurvey = (id: string, data: { content: string }) => {
+    return apiRequest<SurveySchema>(`/survey/${id}`, {
+        method: "PATCH",
+        body: data,
+        requireAuth: true,
+    });
+};
+
+export const deleteSurvey = (id: string) => {
+    return apiRequest<void>(`/survey/${id}`, {
+        method: "DELETE",
+        requireAuth: true,
+    });
+};
+
+// TODO: change this to not require auth
+export const getSurveyResults = (id: string) => {
+    return apiRequest<SurveyResultsSchema>(`/survey/${id}/results`, {
         requireAuth: true,
     });
 };

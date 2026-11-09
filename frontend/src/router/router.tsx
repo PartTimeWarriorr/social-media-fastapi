@@ -6,6 +6,7 @@ import PostDetails from "@/components/pages/PostDetails";
 import CreatePostButton from "@/components/buttons/CreatePostButton";
 import LoginForm from "@/components/forms/LoginForm";
 import CreateCommentForm from "@/components/forms/CreateCommentForm";
+import Survey from "@/components/entities/Survey";
 
 const routes = [
     {
@@ -30,7 +31,7 @@ const routes = [
     },
     {
         path: "demo",
-        element: <CreateCommentForm/>
+        element: <Survey id={"sads"}/> 
     },
 ];
 
