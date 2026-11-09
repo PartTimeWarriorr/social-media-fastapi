@@ -225,6 +225,6 @@ async def comment_on_post(
 
     db.add(new_comment)
     await db.commit()
-    await db.refresh(attribute_names=["creator"])
+    await db.refresh(new_comment, attribute_names=["creator"])
 
     return new_comment

@@ -54,7 +54,11 @@ async def delete_comment(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
-    result = await db.execute(select(Comment).where(Comment.id == comment_id))
+    result = await db.execute(
+        select(Comment)
+        .where(Comment.id == comment_id)
+        .options(selectinload(Comment.post), selectinload(Comment.survey))
+    )
     comment = result.scalars().first()
 
     if comment is None:

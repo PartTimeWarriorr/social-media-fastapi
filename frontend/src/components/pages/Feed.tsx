@@ -18,7 +18,7 @@ const Feed = () => {
         <>
             <Stack gap="1rem" mt="0.5rem" mb="0.5rem">
                 {posts.length === 0 && <p>No posts yet.</p>}
-                {posts.length >= 0 && posts.map((post) => <Post key={post.id} post={post} />)}
+                {posts.length >= 0 && posts.map((post) => <Post key={post.id} post={post} details={false}/>)}
             </Stack>
         </>
     );

@@ -5,15 +5,16 @@ import Profile from "@/components/pages/Profile";
 import PostDetails from "@/components/pages/PostDetails";
 import CreatePostButton from "@/components/buttons/CreatePostButton";
 import LoginForm from "@/components/forms/LoginForm";
+import CreateCommentForm from "@/components/forms/CreateCommentForm";
 
 const routes = [
     {
         path: "/",
-        element: <App />,
+        element: <Feed />,
     },
     {
-        path: "feed",
-        element: <Feed />,
+        path: "login",
+        element: <LoginForm/>
     },
     {
         path: "user/:id",
@@ -29,12 +30,8 @@ const routes = [
     },
     {
         path: "demo",
-        element: <CreatePostButton />,
+        element: <CreateCommentForm/>
     },
-    {
-        path: "login",
-        element: <LoginForm/>
-    }
 ];
 
 const router = createBrowserRouter(routes);

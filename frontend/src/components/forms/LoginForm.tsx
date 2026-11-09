@@ -14,7 +14,8 @@ const LoginForm = () => {
 
         try {
             await login(username, password);
-            navigate("/feed");
+
+            navigate("/");
         } catch (error) {
             console.error(error);
         }

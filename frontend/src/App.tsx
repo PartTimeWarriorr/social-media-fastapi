@@ -1,13 +1,35 @@
-import { HStack } from "@chakra-ui/react";
-import RoutingButton from "./components/buttons/RoutingButton";
+import { StrictMode, useEffect, useState } from "react";
+import { Provider } from "./components/ui/provider";
+import { RouterProvider } from "react-router";
+import router from "@/router/router";
+import AppContext from "./AppContext";
+import getMe from "./auth/getMe";
+import type UserSchema from "./types/UserSchema";
 function App() {
+    const [user, setUser] = useState<UserSchema | null>(null);
+
+    useEffect(() => {
+        const fetchUser = async () => {
+            try {
+                const userData = await getMe();
+                setUser(userData);
+            } catch (err) {
+                console.error(err);
+                setUser(null);
+            }
+        };
+        fetchUser();
+    }, []);
+
     return (
         <>
-            <HStack m="1rem">
-                <RoutingButton to="feed">Feed</RoutingButton>
-                <RoutingButton to="george">George</RoutingButton>
-                <RoutingButton to="feed">Feed</RoutingButton>
-            </HStack>
+            <AppContext value={{ user: user, setUser: setUser }}>
+                <StrictMode>
+                    <Provider defaultTheme="light">
+                        <RouterProvider router={router} />
+                    </Provider>
+                </StrictMode>
+            </AppContext>
         </>
     );
 }
