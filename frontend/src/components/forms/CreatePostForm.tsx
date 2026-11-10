@@ -10,7 +10,6 @@ const CreatePostForm = ({ formId }: CreatePostFormProps) => {
     const [privateForm, setPrivateForm] = useState(false);
 
     const handleSubmit = async (e: React.SubmitEvent) => {
-        console.log("adsad")
         e.preventDefault();
 
         const accessToken = localStorage.getItem("access_token")

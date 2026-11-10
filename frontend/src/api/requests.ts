@@ -1,7 +1,8 @@
 import type { CommentSchema } from "@/types/CommentSchemas";
 import type EntityType from "@/types/EntityType";
 import type PostSchema from "@/types/PostSchema";
-import { type SurveyResultsSchema, type SurveySchema } from "@/types/SurveySchemas";
+import type { SurveyResultsSchema } from "@/types/SurveySchemas";
+import type { SurveySchema } from "@/types/SurveySchemas";
 
 type RequestOptions = Omit<RequestInit, "body"> & {
     body?: unknown;

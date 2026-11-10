@@ -7,6 +7,8 @@ import CreatePostButton from "@/components/buttons/CreatePostButton";
 import LoginForm from "@/components/forms/LoginForm";
 import CreateCommentForm from "@/components/forms/CreateCommentForm";
 import Survey from "@/components/entities/Survey";
+import SideBar from "@/components/buttons/SideBar";
+import CreateSurveyButton from "@/components/buttons/CreateSurveyButton";
 
 const routes = [
     {
@@ -15,7 +17,7 @@ const routes = [
     },
     {
         path: "login",
-        element: <LoginForm/>
+        element: <LoginForm />,
     },
     {
         path: "user/:id",
@@ -30,8 +32,25 @@ const routes = [
         // element:
     },
     {
+        path: "survey",
+        element: <Survey id={"sads"} />,
+    },
+    {
+        path: "surveyform",
+        element: <CreateSurveyButton/>
+    },
+    {
         path: "demo",
-        element: <Survey id={"sads"}/> 
+        element: <SideBar />,
+    },
+    {
+        path: "demo2",
+        element: (
+            <>
+                <SideBar />
+                <Feed />
+            </>
+        ),
     },
 ];
 
