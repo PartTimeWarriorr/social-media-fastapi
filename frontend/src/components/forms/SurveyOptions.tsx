@@ -1,5 +1,4 @@
 import { Button, Text, Input, HStack, CloseButton, VStack } from "@chakra-ui/react";
-import { useState } from "react";
 const MAX_OPTIONS = 5;
 
 interface SurveyOptionsProps {

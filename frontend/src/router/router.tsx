@@ -1,11 +1,8 @@
 import { createBrowserRouter } from "react-router";
 import Feed from "@/components/pages/Feed";
-import App from "@/App";
 import Profile from "@/components/pages/Profile";
 import PostDetails from "@/components/pages/PostDetails";
-import CreatePostButton from "@/components/buttons/CreatePostButton";
 import LoginForm from "@/components/forms/LoginForm";
-import CreateCommentForm from "@/components/forms/CreateCommentForm";
 import Survey from "@/components/entities/Survey";
 import SideBar from "@/components/buttons/SideBar";
 import CreateSurveyButton from "@/components/buttons/CreateSurveyButton";

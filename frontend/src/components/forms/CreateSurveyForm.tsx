@@ -1,4 +1,4 @@
-import { Text, VStack, Input, Textarea, Button, Switch, HStack } from "@chakra-ui/react";
+import { VStack, Input, Textarea, Switch } from "@chakra-ui/react";
 import { useState } from "react";
 import SurveyOptions from "./SurveyOptions";
 import { createSurvey } from "@/api/requests";
