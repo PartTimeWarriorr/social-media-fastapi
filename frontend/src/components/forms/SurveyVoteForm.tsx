@@ -1,0 +1,41 @@
+import { voteOnSurvey } from "@/api/requests";
+import type { SurveyOption } from "@/types/SurveySchemas";
+import { RadioGroup, VStack, Button } from "@chakra-ui/react";
+import { useState } from "react";
+
+interface SurveyVoteFormProps {
+    surveyId: string;
+    options: Array<SurveyOption>;
+}
+const SurveyVoteForm = ({ surveyId, options }: SurveyVoteFormProps) => {
+    const [choice, setChoice] = useState<string | null>(null);
+    const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
+        e.preventDefault();
+        try {
+            if (choice === null) throw new Error("Must select choice.");
+            await voteOnSurvey(surveyId, { optionId: choice });
+        } catch (err) {
+            console.error(err);
+        }
+    };
+    return (
+        <form id="surveyVoteForm" onSubmit={handleSubmit}>
+            <RadioGroup.Root value={choice} onValueChange={(e) => setChoice(e.value)} >
+                <VStack m="1rem" alignItems={"left"}>
+                    {options.map((op) => (
+                        <RadioGroup.Item _hover={{bg: "gray.300"}} p="1rem" transition="all 0.2s ease" borderRadius="4px" key={op.id} value={op.id}>
+                            <RadioGroup.ItemIndicator />
+                            <RadioGroup.ItemHiddenInput />
+                            <RadioGroup.ItemText>{op.text}</RadioGroup.ItemText>
+                        </RadioGroup.Item>
+                    ))}
+                </VStack>
+            </RadioGroup.Root>
+            <Button disabled={!choice} float="right" type="submit" form="surveyVoteForm">
+                Submit
+            </Button>
+        </form>
+    );
+};
+
+export default SurveyVoteForm;

@@ -9,8 +9,8 @@ const SideBar = () => {
     const { user } = useContext(AppContext)!;
     const navigate = useNavigate();
     return (
-        <Box left="0" top="0" position="fixed" h="100%" w="20%" zIndex={1000}>
-            <VStack gap="2rem" border="solid 1px black" h="100%">
+        <Box left="0" top="0" position="fixed" h="100%" w="20%" zIndex={1000} bgColor={""}>
+            <VStack gap="2rem" border="solid 1px black" h="100%" p="3rem">
                 {user ? (
                     <HStack p="1rem" gap="2rem">
                         <Avatar.Root size="lg">

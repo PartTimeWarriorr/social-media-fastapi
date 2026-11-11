@@ -151,7 +151,6 @@ const Post = ({ post, details }: PostProps) => {
                     )}
                 </Card.Body>
             </Card.Root>
-            <HStack></HStack>
         </>
     );
 };

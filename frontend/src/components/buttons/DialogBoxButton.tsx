@@ -20,7 +20,7 @@ const DialogBoxButton = ({
     return (
         <Dialog.Root>
             <Dialog.Trigger asChild>
-                <Button variant="outline" size="sm">
+                <Button variant="solid" size="sm">
                     {openText}
                 </Button>
             </Dialog.Trigger>

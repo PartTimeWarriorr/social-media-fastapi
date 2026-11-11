@@ -3,51 +3,38 @@ import Feed from "@/components/pages/Feed";
 import Profile from "@/components/pages/Profile";
 import PostDetails from "@/components/pages/PostDetails";
 import LoginForm from "@/components/forms/LoginForm";
-import Survey from "@/components/entities/Survey";
 import SideBar from "@/components/buttons/SideBar";
-import CreateSurveyButton from "@/components/buttons/CreateSurveyButton";
+import SurveyDetails from "@/components/pages/SurveyDetails";
 
 const routes = [
     {
         path: "/",
-        element: <Feed />,
-    },
-    {
-        path: "login",
-        element: <LoginForm />,
-    },
-    {
-        path: "user/:id",
-        element: <Profile />,
-    },
-    {
-        path: "post/:id",
-        element: <PostDetails />,
-    },
-    {
-        path: "users",
-        // element:
-    },
-    {
-        path: "survey",
-        element: <Survey id={"sads"} />,
-    },
-    {
-        path: "surveyform",
-        element: <CreateSurveyButton/>
-    },
-    {
-        path: "demo",
-        element: <SideBar />,
-    },
-    {
-        path: "demo2",
         element: (
             <>
                 <SideBar />
                 <Feed />
             </>
         ),
+    },
+    {
+        path: "login",
+        element: <LoginForm />,
+    },
+    {
+        path: "post/:id",
+        element: <PostDetails />,
+    },
+    {
+        path: "survey/:id",
+        element: <SurveyDetails />
+    },
+    {
+        path: "users",
+        // element:
+    },
+    {
+        path: "user/:id",
+        element: <Profile />,
     },
 ];
 

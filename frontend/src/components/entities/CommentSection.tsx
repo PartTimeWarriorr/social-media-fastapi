@@ -7,18 +7,18 @@ import CreateCommentForm from "../forms/CreateCommentForm";
 import type EntityType from "@/types/EntityType";
 
 interface CommentSectionProps {
-    postId: string;
+    entityId: string;
     entityType: EntityType;
 }
 
-const CommentSection = ({ postId, entityType }: CommentSectionProps) => {
+const CommentSection = ({ entityId, entityType }: CommentSectionProps) => {
     const [addingComment, setAddingComment] = useState(false);
     const {
         data: comments,
         error,
         loading,
         setData: setComments,
-    } = useFetch<Array<CommentSchema>>(`http://localhost:8000/post/${postId}/comments`);
+    } = useFetch<Array<CommentSchema>>(`http://localhost:8000/${entityType}/${entityId}/comments`);
 
     const handleCommentCreated = (newComment: CommentSchema) => {
         setComments((prev) => [...(prev ?? []), newComment]);
@@ -52,7 +52,7 @@ const CommentSection = ({ postId, entityType }: CommentSectionProps) => {
                     {addingComment ? "Cancel" : "Add Comment"}
                 </Button>
             </HStack>
-            {addingComment && <CreateCommentForm entityType={entityType} entityId={postId} onCommentCreated={handleCommentCreated}/>}
+            {addingComment && <CreateCommentForm entityType={entityType} entityId={entityId} onCommentCreated={handleCommentCreated}/>}
             {comments.length >= 0 ? (
                 comments.map((comment) => <Comment key={comment.id} comment={comment} onCommentUpdated={handleCommentUpdated} onCommentDeleted={handleCommentDeleted}/>)
             ) : (

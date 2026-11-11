@@ -24,7 +24,7 @@ const PostDetails = () => {
     return (
         <Box w="100%" m="auto">
             <Post post={post} details={true} />
-            <CommentSection postId={params.id!} entityType={"post"} />
+            <CommentSection entityId={params.id!} entityType={"post"} />
         </Box>
     );
 };

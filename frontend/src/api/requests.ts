@@ -137,3 +137,11 @@ export const getSurveyResults = (id: string) => {
         requireAuth: true,
     });
 };
+
+export const voteOnSurvey = (id: string, data: { optionId: string }) => {
+    return apiRequest<SurveySchema>(`/survey/${id}/vote`, {
+        method: "POST",
+        body: { option_id: data.optionId },
+        requireAuth: true,
+    });
+};
