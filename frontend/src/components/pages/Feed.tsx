@@ -6,28 +6,44 @@ import type { SurveySchema } from "@/types/SurveySchemas";
 import Survey from "../entities/Survey";
 import { useState } from "react";
 
-const Feed = () => {
+type FeedProps =
+    | {
+          areUserPosts: false;
+      }
+    | {
+          areUserPosts: true;
+          userId: string;
+      };
+const Feed = (props: FeedProps) => {
     const [tab, setTab] = useState<string>("posts");
     return (
-        <Tabs.Root value={tab} onValueChange={(e) => setTab(e.value)} lazyMount={true} justify={"center"}>
+        <Tabs.Root
+            value={tab}
+            onValueChange={(e) => setTab(e.value)}
+            lazyMount={true}
+            justify={"center"}
+        >
             <Tabs.List>
                 <Tabs.Trigger value="posts">Posts</Tabs.Trigger>
                 <Tabs.Trigger value="surveys">Surveys</Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content value="posts">{tab === "posts" && <PostFeed />}</Tabs.Content>
-            <Tabs.Content value="surveys">{tab === "surveys" && <SurveyFeed />}</Tabs.Content>
+            <Tabs.Content value="posts">
+                {tab === "posts" && <PostFeed {...props} />}
+            </Tabs.Content>
+            <Tabs.Content value="surveys">
+                {tab === "surveys" && <SurveyFeed {...props} />}
+            </Tabs.Content>
         </Tabs.Root>
     );
 };
 
 export default Feed;
 
-const PostFeed = () => {
-    const {
-        data: posts,
-        error,
-        loading,
-    } = useFetch<Array<PostSchema>>(`http://localhost:8000/post`);
+const PostFeed = (props: FeedProps) => {
+    const url = props.areUserPosts
+        ? `http://localhost:8000/user/${props.userId}/posts`
+        : `http://localhost:8000/post`;
+    const { data: posts, error, loading } = useFetch<Array<PostSchema>>(url);
 
     if (loading) return <p>Loading feed...</p>;
     if (error) return <p>Error loading feed: {error.message}</p>;
@@ -44,12 +60,11 @@ const PostFeed = () => {
     );
 };
 
-const SurveyFeed = () => {
-    const {
-        data: surveys,
-        error,
-        loading,
-    } = useFetch<Array<SurveySchema>>(`http://localhost:8000/survey`);
+const SurveyFeed = (props: FeedProps) => {
+    const url = props.areUserPosts
+        ? `http://localhost:8000/user/${props.userId}/surveys`
+        : `http://localhost:8000/survey`;
+    const { data: surveys, error, loading } = useFetch<Array<SurveySchema>>(url);
 
     if (loading) return <p>Loading feed...</p>;
     if (error) return <p>Error loading feed: {error.message}</p>;

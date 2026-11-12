@@ -6,14 +6,16 @@ import { useState } from "react";
 interface SurveyVoteFormProps {
     surveyId: string;
     options: Array<SurveyOption>;
+    onVoted: () => void
 }
-const SurveyVoteForm = ({ surveyId, options }: SurveyVoteFormProps) => {
+const SurveyVoteForm = ({ surveyId, options, onVoted}: SurveyVoteFormProps) => {
     const [choice, setChoice] = useState<string | null>(null);
     const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
         e.preventDefault();
         try {
             if (choice === null) throw new Error("Must select choice.");
             await voteOnSurvey(surveyId, { optionId: choice });
+            onVoted();
         } catch (err) {
             console.error(err);
         }

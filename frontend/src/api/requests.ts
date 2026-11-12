@@ -1,7 +1,7 @@
 import type { CommentSchema } from "@/types/CommentSchemas";
 import type EntityType from "@/types/EntityType";
 import type PostSchema from "@/types/PostSchema";
-import type { SurveyResultsSchema } from "@/types/SurveySchemas";
+import type { SurveyOption, SurveyResultsSchema } from "@/types/SurveySchemas";
 import type { SurveySchema } from "@/types/SurveySchemas";
 
 type RequestOptions = Omit<RequestInit, "body"> & {
@@ -137,6 +137,12 @@ export const getSurveyResults = (id: string) => {
         requireAuth: true,
     });
 };
+
+export const getSurveyOwnVote = (id: string) => {
+    return apiRequest<SurveyOption>(`/survey/${id}/own-vote`, {
+        requireAuth: true,
+    });
+}
 
 export const voteOnSurvey = (id: string, data: { optionId: string }) => {
     return apiRequest<SurveySchema>(`/survey/${id}/vote`, {

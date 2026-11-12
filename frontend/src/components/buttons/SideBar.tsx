@@ -9,7 +9,7 @@ const SideBar = () => {
     const { user } = useContext(AppContext)!;
     const navigate = useNavigate();
     return (
-        <Box left="0" top="0" position="fixed" h="100%" w="20%" zIndex={1000} bgColor={""}>
+        <Box left="0" top="0" position="fixed" h="100%" w="10%" zIndex={1000} bgColor={"white"}>
             <VStack gap="2rem" border="solid 1px black" h="100%" p="3rem">
                 {user ? (
                     <HStack p="1rem" gap="2rem">

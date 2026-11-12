@@ -20,10 +20,13 @@ from ..auth import (
 from ..db import AsyncDatabaseDependency
 from ..image_utils import ImageType, delete_image, process_image
 from ..models.post import Post
+from ..models.survey import Survey
 from ..models.user import User
 from ..permissions import has_edit_permission
 from ..schemas.post import PostResponse
+from ..schemas.survey import SurveyResponse
 from ..schemas.user import UserCreate, UserPrivate, UserPublic, UserUpdate
+from ..types import Visibility
 
 user_router = APIRouter(
     prefix="/user",
@@ -119,7 +122,7 @@ async def delete_user(
 
 
 @user_router.get("/{user_id}/posts", response_model=list[PostResponse])
-async def get_user_posts(
+async def get_user_public_posts(
     user_id: int, db: AsyncDatabaseDependency
 ) -> list[PostResponse]:
     result = await db.execute(select(User).where(User.id == user_id))
@@ -131,7 +134,31 @@ async def get_user_posts(
         )
 
     result = await db.execute(
-        select(Post).where(Post.user_id == user_id).options(selectinload(Post.author))
+        select(Post)
+        .where(Post.creator_id == user_id, Post.visibility == Visibility.PUBLIC)
+        .options(selectinload(Post.creator))
+    )
+    post = result.scalars().all()
+
+    return post
+
+
+@user_router.get("/{user_id}/surveys", response_model=list[SurveyResponse])
+async def get_user_public_surveys(
+    user_id: int, db: AsyncDatabaseDependency
+) -> list[SurveyResponse]:
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalars().first()
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No user with id {user_id} found.",
+        )
+
+    result = await db.execute(
+        select(Survey)
+        .where(Survey.creator_id == user_id, Survey.visibility == Visibility.PUBLIC)
+        .options(selectinload(Survey.creator), selectinload(Survey.options))
     )
     post = result.scalars().all()
 

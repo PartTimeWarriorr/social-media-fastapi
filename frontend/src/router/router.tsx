@@ -12,7 +12,7 @@ const routes = [
         element: (
             <>
                 <SideBar />
-                <Feed />
+                <Feed areUserPosts={false} />
             </>
         ),
     },
@@ -26,7 +26,7 @@ const routes = [
     },
     {
         path: "survey/:id",
-        element: <SurveyDetails />
+        element: <SurveyDetails />,
     },
     {
         path: "users",
@@ -34,7 +34,12 @@ const routes = [
     },
     {
         path: "user/:id",
-        element: <Profile />,
+        element: (
+            <>
+                <SideBar />
+                <Profile />
+            </>
+        ),
     },
 ];
 

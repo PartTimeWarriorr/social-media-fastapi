@@ -3,6 +3,7 @@ import useFetch from "@/hooks/useFetch";
 import { Avatar, Card, Text, Box } from "@chakra-ui/react";
 import type UserSchema from "@/types/UserSchema";
 import type ProfileParams from "@/types/ProfileParams";
+import Feed from "./Feed";
 
 const Profile = () => {
     const params = useParams<ProfileParams>();
@@ -43,6 +44,7 @@ const Profile = () => {
                     <Text fontSize="l">{userData.biography}</Text>
                 </Card.Body>
             </Card.Root>
+            <Feed areUserPosts={true} userId={params.id!}></Feed>
         </>
     );
 };

@@ -5,7 +5,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from .user import UserPublic
 
 
-class SurveyOption(BaseModel):
+class SurveyOptionResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
     id: int
     survey_id: int
     text: str
@@ -28,7 +29,7 @@ class SurveyResultsResponse(BaseModel):
 class SurveyBase(BaseModel):
     title: str = Field(min_length=1, max_length=100)
     content: str = Field(min_length=1)
-    options: list[SurveyOption] = Field(default_factory=list)
+    options: list[SurveyOptionResponse] = Field(default_factory=list)
     group_id: int | None = None
 
 

@@ -22,6 +22,7 @@ from ..permissions import (
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.survey import (
     SurveyCreate,
+    SurveyOptionResponse,
     SurveyOptionResult,
     SurveyResponse,
     SurveyResultsResponse,
@@ -211,6 +212,53 @@ async def vote_on_survey(
     return survey
 
 
+@survey_router.get("/{survey_id}/own-vote", response_model=SurveyOptionResponse)
+async def get_own_survey_vote(
+    survey_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(select(Survey).where(Survey.id == survey_id))
+    survey = result.scalars().first()
+
+    if survey is None:
+        raise HTTPException(
+            detail="Survey not found.", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    await can_view_resource(db, current_user, survey)
+
+    result = await db.execute(
+        select(
+            user_survey_option.c.survey_id,
+            user_survey_option.c.option_id,
+            SurveyOption.text,
+        )
+        .join(
+            SurveyOption,
+            and_(
+                user_survey_option.c.survey_id == SurveyOption.survey_id,
+                user_survey_option.c.option_id == SurveyOption.id,
+            ),
+        )
+        .where(
+            user_survey_option.c.user_id == current_user.id,
+            user_survey_option.c.survey_id == survey_id,
+        )
+    )
+    row = result.first()
+    if row is None:
+        raise HTTPException(
+            detail="Not voted yet.", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    own_vote = SurveyOptionResponse(
+        id=row.option_id, survey_id=row.survey_id, text=row.text
+    )
+
+    return own_vote
+
+
 @survey_router.get("/{survey_id}/results", response_model=SurveyResultsResponse)
 async def get_survey_results(
     survey_id: int,
@@ -260,12 +308,11 @@ async def get_survey_results(
         )
         for row in rows
     ]
-
     return SurveyResultsResponse(
         survey_id=survey_id,
         title=survey.title,
         total_votes=total_votes,
-        options=options
+        options=options,
     )
 
 
@@ -323,6 +370,6 @@ async def comment_on_survey(
 
     db.add(new_comment)
     await db.commit()
-    await db.refresh(attribute_names=["creator"])
+    await db.refresh(new_comment, attribute_names=["creator"])
 
     return new_comment

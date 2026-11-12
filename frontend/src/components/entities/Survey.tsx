@@ -1,9 +1,18 @@
 import { Avatar, Card, HStack, Text, Heading, Button, Input } from "@chakra-ui/react";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import AppContext from "@/AppContext";
-import { deleteSurvey, updateSurvey } from "@/api/requests";
+import {
+    deleteSurvey,
+    getSurveyOwnVote,
+    getSurveyResults,
+    updateSurvey,
+    voteOnSurvey,
+} from "@/api/requests";
+import type { SurveyResultsSchema } from "@/types/SurveySchemas";
+import type { SurveyOption } from "@/types/SurveySchemas";
 import type { SurveySchema } from "@/types/SurveySchemas";
+import SurveyResults from "./SurveyResults";
 import SurveyVoteForm from "../forms/SurveyVoteForm";
 
 type SurveyProps = {
@@ -14,6 +23,28 @@ type SurveyProps = {
 const Survey = ({ survey, details }: SurveyProps) => {
     const [content, setContent] = useState(survey.content);
     const [editing, setEditing] = useState(false);
+    const [ownVote, setOwnVote] = useState<SurveyOption | null>(null);
+    const [results, setResults] = useState<SurveyResultsSchema | null>(null);
+    const [refreshKey, setRefreshKey] = useState(0);
+    useEffect(() => {
+        const loadSurvey = async () => {
+            try {
+                const vote = await getSurveyOwnVote(survey.id);
+
+                console.log(vote);
+                setOwnVote(vote);
+                if (vote !== null) {
+                    const data = await getSurveyResults(survey.id);
+                    console.log(data);
+                    setResults(data);
+                }
+            } catch (err) {
+                console.log(err);
+            }
+        };
+
+        loadSurvey();
+    }, [survey.id, refreshKey]);
 
     const { user } = useContext(AppContext)!;
 
@@ -58,6 +89,10 @@ const Survey = ({ survey, details }: SurveyProps) => {
         } catch (err) {
             console.error(err);
         }
+    };
+
+    const handleVotedOnSurvey = async () => {
+        setRefreshKey((prev) => prev + 1);
     };
 
     return (
@@ -117,9 +152,19 @@ const Survey = ({ survey, details }: SurveyProps) => {
                         <Text>{content}</Text>
                     )}
                     {!details ? (
-                        <Text fontWeight="bolder" fontSize="1.5rem">Click to see options.</Text>
+                        <Text fontWeight="bolder" fontSize="1.5rem">
+                            Click to see options.
+                        </Text>
+                    ) : ownVote === null ? (
+                        <SurveyVoteForm
+                            surveyId={survey.id}
+                            options={survey.options}
+                            onVoted={handleVotedOnSurvey}
+                        />
+                    ) : results ? (
+                        <SurveyResults results={results} />
                     ) : (
-                        <SurveyVoteForm surveyId={survey.id} options={survey.options} />
+                        <Text>Error loading results</Text>
                     )}
                 </Card.Body>
             </Card.Root>
