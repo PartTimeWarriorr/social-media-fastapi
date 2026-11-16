@@ -21,7 +21,11 @@ const CreateSurveyForm = ({ formId }: CreateSurveyFormProps) => {
 
         try {
             const optionValues = options.map((op) => op.value.trim()).filter((s) => s.length > 0);
-            const data = { ...form, options: optionValues };
+            const data = {
+                ...form,
+                visibility: isPrivateForm ? "private" : "public",
+                options: optionValues,
+            };
             await createSurvey(data);
         } catch (err) {
             console.error(err);

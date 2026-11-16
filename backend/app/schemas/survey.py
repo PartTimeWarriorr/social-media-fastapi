@@ -2,6 +2,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from ..types import Visibility
 from .user import UserPublic
 
 
@@ -38,6 +39,7 @@ class SurveyCreate(SurveyBase):
     content: str = Field(min_length=1)
     options: list[str] = Field(default_factory=list)
     group_id: int | None = None
+    visibility: Visibility = Field(default=lambda: Visibility.PUBLIC)
 
 
 class SurveyUpdate(BaseModel):

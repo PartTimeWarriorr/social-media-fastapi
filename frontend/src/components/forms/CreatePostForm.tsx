@@ -18,6 +18,7 @@ const CreatePostForm = ({ formId }: CreatePostFormProps) => {
         }
 
         const formData = new FormData(e.target);
+        formData.append("visibility", privateForm ? "private": "public")
 
         const response = await fetch("http://localhost:8000/post/", {
             method: "POST",

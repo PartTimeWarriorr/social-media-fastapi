@@ -85,7 +85,11 @@ async def create_survey(
     await can_create_resource(db, current_user, survey_dict.group_id)
 
     new_survey = Survey(
-        title=survey_dict.title, content=survey_dict.content, creator_id=current_user.id
+        title=survey_dict.title,
+        content=survey_dict.content,
+        creator_id=current_user.id,
+        group_id=survey_dict.group_id,
+        visibility=survey_dict.visibility,
     )
     db.add(new_survey)
     await db.commit()

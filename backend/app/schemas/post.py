@@ -2,6 +2,7 @@ from datetime import datetime
 
 from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
+from ..types import Visibility
 
 from .user import UserPublic
 
@@ -16,6 +17,7 @@ class PostCreate(BaseModel):
     content: str = Form(min_length=1)
     image: UploadFile | None = File(None)
     group_id: int | None = Form(default=None)
+    visibility: Visibility = Form(default=lambda: Visibility.PUBLIC)
 
 
 class PostUpdate(PostBase):

@@ -1,19 +1,28 @@
 import useFetch from "@/hooks/useFetch";
 import Post from "../entities/Post";
 import type PostSchema from "@/types/PostSchema";
-import { Stack, Tabs } from "@chakra-ui/react";
+import { NativeSelectPropsProvider, Stack, Tabs } from "@chakra-ui/react";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import Survey from "../entities/Survey";
 import { useState } from "react";
 
-type FeedProps =
-    | {
-          areUserPosts: false;
-      }
-    | {
-          areUserPosts: true;
-          userId: string;
-      };
+type FeedType = "PUBLIC" | "PUBLIC_USER" | "GROUP";
+type FeedData = {
+    PUBLIC: object;
+    PUBLIC_USER: {
+        userId: string;
+    };
+    GROUP: {
+        groupId: string;
+    };
+};
+
+type FeedProps = {
+    [T in FeedType]: {
+        feedtype: T;
+    } & FeedData[T];
+}[FeedType];
+
 const Feed = (props: FeedProps) => {
     const [tab, setTab] = useState<string>("posts");
     return (
@@ -27,9 +36,7 @@ const Feed = (props: FeedProps) => {
                 <Tabs.Trigger value="posts">Posts</Tabs.Trigger>
                 <Tabs.Trigger value="surveys">Surveys</Tabs.Trigger>
             </Tabs.List>
-            <Tabs.Content value="posts">
-                {tab === "posts" && <PostFeed {...props} />}
-            </Tabs.Content>
+            <Tabs.Content value="posts">{tab === "posts" && <PostFeed {...props} />}</Tabs.Content>
             <Tabs.Content value="surveys">
                 {tab === "surveys" && <SurveyFeed {...props} />}
             </Tabs.Content>
@@ -39,10 +46,20 @@ const Feed = (props: FeedProps) => {
 
 export default Feed;
 
+function getFeedUrl(props: FeedProps, entity: "post" | "survey"): string {
+    switch (props.feedtype) {
+        case "PUBLIC":
+            return `http://localhost:8000/${entity}`;
+        case "PUBLIC_USER":
+            return `http://localhost:8000/user/${props.userId}/${entity}s`;
+        case "GROUP":
+            return `http://localhost:8000/group/${props.groupId}/${entity}s`;
+    }
+}
+
 const PostFeed = (props: FeedProps) => {
-    const url = props.areUserPosts
-        ? `http://localhost:8000/user/${props.userId}/posts`
-        : `http://localhost:8000/post`;
+    const url = getFeedUrl(props, "post");
+
     const { data: posts, error, loading } = useFetch<Array<PostSchema>>(url);
 
     if (loading) return <p>Loading feed...</p>;
@@ -61,9 +78,8 @@ const PostFeed = (props: FeedProps) => {
 };
 
 const SurveyFeed = (props: FeedProps) => {
-    const url = props.areUserPosts
-        ? `http://localhost:8000/user/${props.userId}/surveys`
-        : `http://localhost:8000/survey`;
+    const url = getFeedUrl(props, "survey");
+
     const { data: surveys, error, loading } = useFetch<Array<SurveySchema>>(url);
 
     if (loading) return <p>Loading feed...</p>;

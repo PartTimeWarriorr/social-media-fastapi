@@ -18,6 +18,8 @@ from app.schemas.group import (
     GroupResponse,
     GroupUpdate,
 )
+from app.schemas.post import PostResponse
+from app.schemas.survey import SurveyResponse
 from app.schemas.user import UserPrivate, UserPublic, UserPublicMember
 from app.types import Role
 from fastapi import APIRouter, Depends, File, HTTPException, status
@@ -53,6 +55,64 @@ async def get_group(
         )
 
     return group
+
+
+@group_router.get("/{group_id}/posts", response_model=list[PostResponse])
+async def get_group_posts(
+    group_id: int,
+    current_user: Annotated[
+        UserPrivate,
+        Depends(get_current_user),
+    ],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(
+        select(Group).where(Group.id == group_id).options(selectinload(Group.posts))
+    )
+    group = result.scalars().first()
+
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    membership = await get_group_membership(current_user.id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            detail="You're not a member of this group",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    return group.posts
+
+
+@group_router.get("/{group_id}/surveys", response_model=list[SurveyResponse])
+async def get_group_surveys(
+    group_id: int,
+    current_user: Annotated[
+        UserPrivate,
+        Depends(get_current_user),
+    ],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(
+        select(Group).where(Group.id == group_id).options(selectinload(Group.surveys))
+    )
+    group = result.scalars().first()
+
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    membership = await get_group_membership(current_user.id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            detail="You're not a member of this group",
+            status_code=status.HTTP_401_UNAUTHORIZED,
+        )
+
+    return group.surveys
 
 
 @group_router.post("/", response_model=GroupResponse)
@@ -251,8 +311,7 @@ async def change_member_role(
     new_role = group_member_dict.role
     if new_role == Role.OWNER:
         raise HTTPException(
-            detail="Cannot assign owner role",
-            status_code=status.HTTP_400_BAD_REQUEST
+            detail="Cannot assign owner role", status_code=status.HTTP_400_BAD_REQUEST
         )
 
     membership.role = new_role
@@ -308,3 +367,4 @@ async def remove_member(
 
     await db.delete(membership)
     await db.commit()
+

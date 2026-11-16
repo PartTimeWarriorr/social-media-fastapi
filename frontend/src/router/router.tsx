@@ -5,6 +5,10 @@ import PostDetails from "@/components/pages/PostDetails";
 import LoginForm from "@/components/forms/LoginForm";
 import SideBar from "@/components/buttons/SideBar";
 import SurveyDetails from "@/components/pages/SurveyDetails";
+import Group from "@/components/pages/Group";
+import { Text } from "@chakra-ui/react";
+import CreateGroupButton from "@/components/buttons/CreateGroupButton";
+import MyGroups from "@/components/pages/MyGroups";
 
 const routes = [
     {
@@ -12,9 +16,13 @@ const routes = [
         element: (
             <>
                 <SideBar />
-                <Feed areUserPosts={false} />
+                <Feed feedtype="PUBLIC"/>
             </>
         ),
+    },
+    {
+        path: "demo",
+        element: <CreateGroupButton/>
     },
     {
         path: "login",
@@ -41,6 +49,18 @@ const routes = [
             </>
         ),
     },
+    {
+        path: "user/:id/edit",
+        element: <Text>Edit page</Text>
+    },
+    {
+        path: "group/:id",
+        element: <Group/>
+    },
+    {
+        path: "my-groups",
+        element: <MyGroups/>
+    }
 ];
 
 const router = createBrowserRouter(routes);

@@ -1,7 +1,7 @@
 import AppContext from "@/AppContext";
 import { Avatar, Box, Button, HStack, Text, VStack } from "@chakra-ui/react";
 import { useContext } from "react";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
 
@@ -12,7 +12,14 @@ const SideBar = () => {
         <Box left="0" top="0" position="fixed" h="100%" w="10%" zIndex={1000} bgColor={"white"}>
             <VStack gap="2rem" border="solid 1px black" h="100%" p="3rem">
                 {user ? (
-                    <HStack p="1rem" gap="2rem">
+                    <HStack
+                        _hover={{ bg: "gray.200" }}
+                        transition={"all 0.2s ease"}
+                        borderRadius={"2px"}
+                        p="1rem"
+                        gap="2rem"
+                        onClick={() => navigate(`/user/${user.id}`)}
+                    >
                         <Avatar.Root size="lg">
                             <Avatar.Image
                                 src={`http://127.0.0.1:8000/user/${user.id}/picture`}
@@ -25,10 +32,17 @@ const SideBar = () => {
                 ) : (
                     <>
                         <Button onClick={() => navigate("/login")}>Login</Button>
+                        <Button>Register</Button>
                     </>
                 )}
-                <CreatePostButton />
-                <CreateSurveyButton />
+                <Button onClick={() => navigate("/")}>Home</Button>
+                {user !== null && (
+                    <>
+                        <CreatePostButton />
+                        <CreateSurveyButton />
+                        <Text>My groups</Text>
+                    </>
+                )}
             </VStack>
         </Box>
     );

@@ -1,5 +1,6 @@
 import type { CommentSchema } from "@/types/CommentSchemas";
 import type EntityType from "@/types/EntityType";
+import type { GroupSchema } from "@/types/GroupSchemas";
 import type PostSchema from "@/types/PostSchema";
 import type { SurveyOption, SurveyResultsSchema } from "@/types/SurveySchemas";
 import type { SurveySchema } from "@/types/SurveySchemas";
@@ -142,12 +143,32 @@ export const getSurveyOwnVote = (id: string) => {
     return apiRequest<SurveyOption>(`/survey/${id}/own-vote`, {
         requireAuth: true,
     });
-}
+};
 
 export const voteOnSurvey = (id: string, data: { optionId: string }) => {
     return apiRequest<SurveySchema>(`/survey/${id}/vote`, {
         method: "POST",
         body: { option_id: data.optionId },
+        requireAuth: true,
+    });
+};
+
+export const createGroup = (data: FormData) => {
+    return apiRequest<GroupSchema>("/group", {
+        method: "POST",
+        body: data,
+        requireAuth: true,
+    });
+};
+
+export const getGroup = (id: string) => {
+    return apiRequest<GroupSchema>(`/group/${id}`, {
+        requireAuth: true,
+    });
+};
+
+export const getMemberships = () => {
+    return apiRequest<GroupMemberSchema>("/user/memberships", {
         requireAuth: true,
     });
 };

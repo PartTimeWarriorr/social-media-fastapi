@@ -14,6 +14,14 @@ class GroupMemberResponse(BaseModel):
     group_id: int
     role: Role
 
+class GroupMembershipResponse(BaseModel):
+    model_config= ConfigDict(from_attributes=True)
+    joined_at: datetime
+    user_id: int
+    group_id: int
+    group_name: str
+    role: Role
+
 
 class GroupBase(BaseModel):
     name: str = Field(min_length=1, max_length=50)

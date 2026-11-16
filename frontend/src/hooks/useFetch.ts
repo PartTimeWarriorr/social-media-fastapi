@@ -7,13 +7,22 @@ interface UseFetchResult<T> {
     setData: React.Dispatch<React.SetStateAction<T | null>>;
 }
 
-const useFetch = <T>(url: string): UseFetchResult<T> => {
+const useFetch = <T>(url: string, requireAuth: boolean = false): UseFetchResult<T> => {
     const [data, setData] = useState<T | null>(null);
     const [error, setError] = useState(null);
     const [loading, setLoading] = useState(true);
 
+    const requestHeaders = new Headers();
+    if (requestHeaders) {
+        const accessToken = localStorage.getItem("access_token");
+        if (!accessToken) {
+            throw new Error("You need to log in first.");
+        }
+
+        requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+    }
     useEffect(() => {
-        fetch(url)
+        fetch(url, {headers: requestHeaders})
             .then((res) => {
                 if (!res.ok) {
                     throw new Error(`Error on fetch request: ${res.status}`);

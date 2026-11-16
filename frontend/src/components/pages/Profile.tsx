@@ -1,12 +1,17 @@
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 import useFetch from "@/hooks/useFetch";
-import { Avatar, Card, Text, Box } from "@chakra-ui/react";
+import { Button, Avatar, Card, Text, Box } from "@chakra-ui/react";
 import type UserSchema from "@/types/UserSchema";
 import type ProfileParams from "@/types/ProfileParams";
 import Feed from "./Feed";
+import { useContext } from "react";
+import AppContext from "@/AppContext";
 
 const Profile = () => {
     const params = useParams<ProfileParams>();
+    const { user } = useContext(AppContext)!;
+    const isOwner = user?.id === params.id;
+    const navigate = useNavigate();
     const {
         data: userData,
         error,
@@ -19,6 +24,10 @@ const Profile = () => {
     if (!userData) {
         return <p>User not found.</p>;
     }
+
+    const handleClickEdit = () => {
+        navigate(`/user/${params.id}/edit`);
+    };
 
     return (
         <>
@@ -39,12 +48,22 @@ const Profile = () => {
                         <Avatar.Fallback />
                     </Avatar.Root>
                     <Text fontSize="2xl">{userData.name}</Text>
+                    {isOwner && (
+                        <Button
+                            position="absolute"
+                            top="1rem"
+                            right="1rem"
+                            onClick={handleClickEdit}
+                        >
+                            Edit Profile
+                        </Button>
+                    )}
                 </Card.Header>
                 <Card.Body>
                     <Text fontSize="l">{userData.biography}</Text>
                 </Card.Body>
             </Card.Root>
-            <Feed areUserPosts={true} userId={params.id!}></Feed>
+            <Feed {...{ feedtype: "PUBLIC_USER", userId: params.id! }}></Feed>
         </>
     );
 };

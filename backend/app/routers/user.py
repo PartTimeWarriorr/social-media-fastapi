@@ -1,6 +1,8 @@
 from pathlib import Path
 from typing import Annotated
 
+from app.models import GroupMember
+from app.schemas.group import GroupMemberResponse, GroupMembershipResponse
 from fastapi import Depends, HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from fastapi.routing import APIRouter
@@ -299,3 +301,25 @@ async def login_for_token(
     access_token = create_access_token(data={"sub": user.name})
 
     return Token(access_token=access_token, token_type="bearer")
+
+
+@user_router.get("/memberships", response_model=list[GroupMembershipResponse])
+async def get_group_memberships(
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(
+        select(GroupMember).where(GroupMember.user_id == current_user.id)
+    )
+    memberships = result.scalars().all()
+    response = [
+        GroupMembershipResponse(
+            joined_at=row.joined_at,
+            group_id=row.group_id,
+            group_name=row.group.name,
+            user_id=row.user_id,
+            role=row.role,
+        )
+        for row in memberships
+    ]
+    return response
