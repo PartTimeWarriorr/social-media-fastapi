@@ -31,10 +31,10 @@ class Group(Base):
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
 
-    posts: Mapped[list[Post]] = relationship(back_populates="group")
-    surveys: Mapped[list[Survey]] = relationship(back_populates="group")
+    posts: Mapped[list[Post]] = relationship(back_populates="group", lazy="raise")
+    surveys: Mapped[list[Survey]] = relationship(back_populates="group", lazy="raise")
     memberships: Mapped[list[GroupMember]] = relationship(
-        back_populates="group", cascade="all ,delete-orphan"
+        back_populates="group", cascade="all ,delete-orphan", lazy="raise"
     )
 
     @property

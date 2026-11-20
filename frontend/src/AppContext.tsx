@@ -1,9 +1,10 @@
 import { createContext } from "react";
-import type UserSchema from "./types/UserSchema";
+import type { UserSchema } from "./types/UserSchemas";
 
 interface AppContextType {
     user: UserSchema | null;
     setUser: (user: UserSchema | null) => void;
+    refreshUser: () => Promise<void>;
 }
 const AppContext = createContext<AppContextType | undefined>(undefined);
 

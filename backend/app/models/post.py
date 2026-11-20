@@ -43,10 +43,10 @@ class Post(Base):
         nullable=True,
     )
 
-    group: Mapped[Group | None] = relationship(back_populates="posts")
-    creator: Mapped[User] = relationship(back_populates="posts")
+    group: Mapped[Group | None] = relationship(back_populates="posts", lazy="raise")
+    creator: Mapped[User] = relationship(back_populates="posts", lazy="raise")
     comments: Mapped[list[Comment]] = relationship(
-        back_populates="post", cascade="all, delete", passive_deletes=True
+        back_populates="post", cascade="all, delete", passive_deletes=True, lazy="raise"
     )
 
     @property

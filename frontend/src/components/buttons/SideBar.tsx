@@ -40,7 +40,7 @@ const SideBar = () => {
                     <>
                         <CreatePostButton />
                         <CreateSurveyButton />
-                        <Text>My groups</Text>
+                <Button onClick={() => navigate("/my-groups")}>My Groups</Button>
                     </>
                 )}
             </VStack>

@@ -1,4 +1,4 @@
-import { voteOnSurvey } from "@/api/requests";
+import { voteOnSurvey } from "@/api/survey";
 import type { SurveyOption } from "@/types/SurveySchemas";
 import { RadioGroup, VStack, Button } from "@chakra-ui/react";
 import { useState } from "react";

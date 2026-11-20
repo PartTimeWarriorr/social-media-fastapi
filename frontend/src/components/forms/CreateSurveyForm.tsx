@@ -1,7 +1,7 @@
 import { VStack, Input, Textarea, Switch } from "@chakra-ui/react";
 import { useState } from "react";
 import SurveyOptions from "./SurveyOptions";
-import { createSurvey } from "@/api/requests";
+import { createSurvey } from "@/api/survey";
 interface CreateSurveyFormProps {
     formId: string;
 }

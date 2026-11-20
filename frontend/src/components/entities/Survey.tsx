@@ -7,13 +7,13 @@ import {
     getSurveyOwnVote,
     getSurveyResults,
     updateSurvey,
-    voteOnSurvey,
-} from "@/api/requests";
+} from "@/api/survey";
 import type { SurveyResultsSchema } from "@/types/SurveySchemas";
 import type { SurveyOption } from "@/types/SurveySchemas";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import SurveyResults from "./SurveyResults";
 import SurveyVoteForm from "../forms/SurveyVoteForm";
+import { getUserPictureUrl } from "@/api/user";
 
 type SurveyProps = {
     survey: SurveySchema;
@@ -110,7 +110,7 @@ const Survey = ({ survey, details }: SurveyProps) => {
                     >
                         <Avatar.Root size="lg">
                             <Avatar.Image
-                                src={`http://127.0.0.1:8000/user/${survey.creator_id}/picture`}
+                                src={getUserPictureUrl(Number(survey.creator_id))}
                                 alt={survey.creator.name}
                             />
                             <Avatar.Fallback />

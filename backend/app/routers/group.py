@@ -1,9 +1,10 @@
+from pathlib import Path
 from typing import Annotated
 
 from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
 from app.image_utils import ImageType, process_image
-from app.models import Group, GroupMember
+from app.models import Group, GroupMember, Post
 from app.permissions import has_moderator_role, has_owner_role
 from app.queries import (
     get_group_by_id,
@@ -22,7 +23,8 @@ from app.schemas.post import PostResponse
 from app.schemas.survey import SurveyResponse
 from app.schemas.user import UserPrivate, UserPublic, UserPublicMember
 from app.types import Role
-from fastapi import APIRouter, Depends, File, HTTPException, status
+from fastapi import APIRouter, Depends, File, HTTPException, Response, status
+from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -41,7 +43,7 @@ async def get_group(
     ],
     db: AsyncDatabaseDependency,
 ):
-    group = await get_group_detailed_by_id(group_id, db)
+    group = await get_group_by_id(group_id, db)
     if group is None:
         raise HTTPException(
             detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
@@ -57,6 +59,22 @@ async def get_group(
     return group
 
 
+@group_router.get("/{group_id}/picture", response_class=FileResponse)
+async def get_profile_picture(group_id: int, db: AsyncDatabaseDependency):
+    result = await db.execute(select(Group).where(Group.id == group_id))
+    group = result.scalars().first()
+    if group is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No groupd with id {group_id} found.",
+        )
+    image_path = Path(group.image_path)
+    if not image_path.is_file():
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+    return FileResponse(path=image_path)
+
+
 @group_router.get("/{group_id}/posts", response_model=list[PostResponse])
 async def get_group_posts(
     group_id: int,
@@ -67,7 +85,9 @@ async def get_group_posts(
     db: AsyncDatabaseDependency,
 ):
     result = await db.execute(
-        select(Group).where(Group.id == group_id).options(selectinload(Group.posts))
+        select(Group)
+        .where(Group.id == group_id)
+        .options(selectinload(Group.posts).selectinload(Post.creator))
     )
     group = result.scalars().first()
 
@@ -368,3 +388,24 @@ async def remove_member(
     await db.delete(membership)
     await db.commit()
 
+
+@group_router.get("/{group_id}/membership", response_model=GroupMemberResponse)
+async def get_current_user_group_membership(
+    group_id: int,
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    group = await get_group_by_id(group_id, db)
+    if group is None:
+        raise HTTPException(
+            detail="Group not found", status_code=status.HTTP_404_NOT_FOUND
+        )
+
+    membership = await get_group_membership(current_user.id, group_id, db)
+    if membership is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            details="User is not a member of this group",
+        )
+
+    return membership

@@ -1,4 +1,4 @@
-import { createGroup } from "@/api/requests";
+import { createGroup } from "@/api/group";
 import { VStack, Input, Textarea, FileUpload, Button} from "@chakra-ui/react";
 import { HiUpload } from "react-icons/hi";
 interface CreateGroupFormProps {

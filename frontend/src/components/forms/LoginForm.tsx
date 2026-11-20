@@ -1,10 +1,17 @@
 import { Button, VStack } from "@chakra-ui/react";
 import { Input } from "@chakra-ui/react";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import login from "@/auth/login";
 import { useNavigate } from "react-router";
+import AppContext from "@/AppContext";
 
 const LoginForm = () => {
+    const context = useContext(AppContext);
+    if (!context) {
+        throw new Error("No context found");
+    }
+    const { refreshUser } = context;
+
     const navigate = useNavigate();
     const [username, setUsername] = useState("");
     const [password, setPassword] = useState("");
@@ -14,6 +21,7 @@ const LoginForm = () => {
 
         try {
             await login(username, password);
+            await refreshUser();
 
             navigate("/");
         } catch (error) {

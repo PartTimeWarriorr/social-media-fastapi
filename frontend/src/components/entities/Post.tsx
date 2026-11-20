@@ -13,7 +13,9 @@ import {
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import AppContext from "@/AppContext";
-import { deletePost, updatePost } from "@/api/requests";
+import { deletePost, updatePost } from "@/api/post";
+import { getPostPictureUrl } from "@/api/post";
+import { getUserPictureUrl } from "@/api/user";
 
 type PostProps = {
     post: PostSchema;
@@ -88,7 +90,7 @@ const Post = ({ post, details }: PostProps) => {
                     >
                         <Avatar.Root size="lg">
                             <Avatar.Image
-                                src={`http://127.0.0.1:8000/user/${post.creator_id}/picture`}
+                                src={getUserPictureUrl(Number(post.creator_id))}
                                 alt={post.creator.name}
                             />
                             <Avatar.Fallback />
@@ -145,7 +147,7 @@ const Post = ({ post, details }: PostProps) => {
                                 loading="lazy"
                                 width="25rem"
                                 aspectRatio={4 / 3}
-                                src={`http://localhost:8000/post/${post.id}/picture`}
+                                src={getPostPictureUrl(Number(post.id))}
                             />
                         </Center>
                     )}

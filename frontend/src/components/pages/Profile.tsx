@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from "react-router";
 import useFetch from "@/hooks/useFetch";
 import { Button, Avatar, Card, Text, Box } from "@chakra-ui/react";
-import type UserSchema from "@/types/UserSchema";
+import type { UserSchema } from "@/types/UserSchemas";
 import type ProfileParams from "@/types/ProfileParams";
 import Feed from "./Feed";
 import { useContext } from "react";

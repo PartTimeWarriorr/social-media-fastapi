@@ -33,9 +33,6 @@ class GroupResponse(GroupBase):
     id: int
     creator_id: int
     created_at: datetime
-    posts: list[PostResponse] = Field(default_factory=[])
-    surveys: list[SurveyResponse] = Field(default_factory=[])
-    memberships: list[GroupMemberResponse] = Field(default_factory=[])
 
 
 class GroupCreate(BaseModel):

@@ -1,4 +1,4 @@
-import { deleteComment, updateComment } from "@/api/requests";
+import { deleteComment, updateComment } from "@/api/comment";
 import AppContext from "@/AppContext";
 import type { CommentSchema } from "@/types/CommentSchemas";
 import { Avatar, Card, HStack, Text, Button, Input } from "@chakra-ui/react";

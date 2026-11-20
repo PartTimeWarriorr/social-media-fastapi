@@ -49,13 +49,18 @@ class Survey(Base):
         nullable=True,
     )
 
-    group: Mapped[Group | None] = relationship(back_populates="surveys")
-    creator: Mapped[User] = relationship(back_populates="surveys")
+    group: Mapped[Group | None] = relationship(back_populates="surveys", lazy="raise")
+    creator: Mapped[User] = relationship(back_populates="surveys", lazy="raise")
     options: Mapped[list[SurveyOption]] = relationship(
-        back_populates="survey", cascade="all, delete", passive_deletes=True
+        back_populates="survey",
+        cascade="all, delete",
+        passive_deletes=True,
     )
     comments: Mapped[list[Comment]] = relationship(
-        back_populates="survey", cascade="all, delete", passive_deletes=True
+        back_populates="survey",
+        cascade="all, delete",
+        passive_deletes=True,
+        lazy="raise",
     )
 
     __table_args__ = (

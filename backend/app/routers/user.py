@@ -303,13 +303,15 @@ async def login_for_token(
     return Token(access_token=access_token, token_type="bearer")
 
 
-@user_router.get("/memberships", response_model=list[GroupMembershipResponse])
+@user_router.get("/me/memberships", response_model=list[GroupMembershipResponse])
 async def get_group_memberships(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
     result = await db.execute(
-        select(GroupMember).where(GroupMember.user_id == current_user.id)
+        select(GroupMember)
+        .where(GroupMember.user_id == current_user.id)
+        .options(selectinload(GroupMember.group))
     )
     memberships = result.scalars().all()
     response = [

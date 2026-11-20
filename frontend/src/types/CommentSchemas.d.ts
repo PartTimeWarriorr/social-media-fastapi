@@ -1,4 +1,4 @@
-import type UserSchema from "./UserSchema";
+import type UserSchema from "./UserSchemas";
 
 export type CommentUpdateSchema = {
     content: string;

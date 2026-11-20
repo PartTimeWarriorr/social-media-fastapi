@@ -1,4 +1,4 @@
-import type UserSchema from "./UserSchema";
+import type UserSchema from "./UserSchemas";
 
 export type SurveySchema = {
     id: string;
@@ -21,4 +21,4 @@ export type SurveyOption = {
     id: string;
     survey_id: string;
     text: string;
-}
+};

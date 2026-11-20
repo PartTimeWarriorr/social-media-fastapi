@@ -1,7 +1,7 @@
 import useFetch from "@/hooks/useFetch";
 import Post from "../entities/Post";
 import type PostSchema from "@/types/PostSchema";
-import { NativeSelectPropsProvider, Stack, Tabs } from "@chakra-ui/react";
+import { Stack, Tabs } from "@chakra-ui/react";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import Survey from "../entities/Survey";
 import { useState } from "react";
@@ -59,8 +59,8 @@ function getFeedUrl(props: FeedProps, entity: "post" | "survey"): string {
 
 const PostFeed = (props: FeedProps) => {
     const url = getFeedUrl(props, "post");
-
-    const { data: posts, error, loading } = useFetch<Array<PostSchema>>(url);
+    const hasGroupId = props.feedtype === "GROUP" && props.groupId !== "";
+    const { data: posts, error, loading } = useFetch<Array<PostSchema>>(url, hasGroupId);
 
     if (loading) return <p>Loading feed...</p>;
     if (error) return <p>Error loading feed: {error.message}</p>;
@@ -79,8 +79,8 @@ const PostFeed = (props: FeedProps) => {
 
 const SurveyFeed = (props: FeedProps) => {
     const url = getFeedUrl(props, "survey");
-
-    const { data: surveys, error, loading } = useFetch<Array<SurveySchema>>(url);
+    const hasGroupId = props.feedtype === "GROUP" && props.groupId !== "";
+    const { data: surveys, error, loading } = useFetch<Array<SurveySchema>>(url, hasGroupId);
 
     if (loading) return <p>Loading feed...</p>;
     if (error) return <p>Error loading feed: {error.message}</p>;

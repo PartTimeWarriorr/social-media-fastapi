@@ -4,9 +4,19 @@ import { RouterProvider } from "react-router";
 import router from "@/router/router";
 import AppContext from "./AppContext";
 import getMe from "./auth/getMe";
-import type UserSchema from "./types/UserSchema";
+import type { UserSchema } from "./types/UserSchemas";
 function App() {
     const [user, setUser] = useState<UserSchema | null>(null);
+
+    const refreshUser = async () => {
+        try {
+            const userData = await getMe();
+            setUser(userData);
+        } catch (err) {
+            console.error(err);
+            setUser(null);
+        }
+    };
 
     useEffect(() => {
         const fetchUser = async () => {
@@ -23,7 +33,7 @@ function App() {
 
     return (
         <>
-            <AppContext value={{ user: user, setUser: setUser }}>
+            <AppContext value={{ user: user, setUser: setUser, refreshUser}}>
                 <StrictMode>
                     <Provider defaultTheme="light">
                         <RouterProvider router={router} />

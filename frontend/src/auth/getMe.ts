@@ -1,4 +1,4 @@
-import type UserSchema from "@/types/UserSchema";
+import type { UserSchema } from "@/types/UserSchemas";
 
 const getMe = async (): Promise<UserSchema | null> => {
     try {
@@ -11,7 +11,7 @@ const getMe = async (): Promise<UserSchema | null> => {
         const res = await fetch("http://localhost:8000/user/me", {
             headers: {
                 Authorization: `Bearer ${accessToken}`,
-                "Content-Type": "application/json"
+                "Content-Type": "application/json",
             },
         });
 
