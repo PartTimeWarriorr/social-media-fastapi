@@ -2,11 +2,12 @@ import { Button, Card, Avatar, Box, Text } from "@chakra-ui/react";
 import { useParams } from "react-router";
 import SideBar from "../buttons/SideBar";
 import Feed from "./Feed";
-import useFetch from "@/hooks/useFetch";
 import type { GroupSchema } from "@/types/GroupSchemas";
 import { useEffect, useState } from "react";
 import { getGroup, getGroupMembership } from "@/api/group";
 import { getGroupPictureUrl } from "@/api/group";
+import ManageGroupMembersButton from "../buttons/ManageGroupMembersButton";
+import type { GroupMembershipSchema } from "@/types/GroupMemberSchemas";
 
 type GroupParams = {
     id: string;
@@ -17,9 +18,7 @@ const Group = () => {
     const groupId = Number(params.id);
     const hasValidGroupId = Number.isInteger(groupId);
     const [group, setGroup] = useState<GroupSchema | null>(null);
-    const [membership, setMembership] = useState<GroupMemberSchema | null>(null);
-
-    const handleClickEdit = () => {};
+    const [membership, setMembership] = useState<GroupMembershipSchema | null>(null);
 
     useEffect(() => {
         getGroup(Number(params.id))
@@ -53,14 +52,9 @@ const Group = () => {
                     </Avatar.Root>
                     <Text fontSize="2xl">{group?.name}</Text>
                     {(membership?.role === "moderator" || membership?.role === "owner") && (
-                        <Button
-                            position="absolute"
-                            top="1rem"
-                            right="1rem"
-                            onClick={handleClickEdit}
-                        >
-                            Edit Profile
-                        </Button>
+                        <Box position="absolute" top="1rem" right="1rem">
+                            <ManageGroupMembersButton groupId={Number(groupId)} />
+                        </Box>
                     )}
                 </Card.Header>
                 <Card.Body>

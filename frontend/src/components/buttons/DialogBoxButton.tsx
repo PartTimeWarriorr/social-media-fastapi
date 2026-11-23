@@ -1,24 +1,33 @@
 import { Button, CloseButton, Dialog, Portal } from "@chakra-ui/react";
 
 interface DialogBoxButtonProps {
+    open: boolean;
+    onOpenChange?: (open: boolean) => void;
     openText: string;
     title: string;
     cancelText: string;
-    confirmText: string;
-    formId: string;
+    confirmText?: string;
+    formId?: string;
     children: React.ReactNode;
 }
 
 const DialogBoxButton = ({
+    open = false,
+    onOpenChange,
     openText,
     title,
     cancelText,
-    confirmText,
+    confirmText = "Confirm",
     formId,
     children,
 }: DialogBoxButtonProps) => {
     return (
-        <Dialog.Root>
+        <Dialog.Root
+            open={open}
+            onOpenChange={(details) => onOpenChange?.(details.open)}
+            lazyMount
+            unmountOnExit
+        >
             <Dialog.Trigger asChild>
                 <Button variant="solid" size="sm">
                     {openText}
@@ -36,9 +45,11 @@ const DialogBoxButton = ({
                             <Dialog.ActionTrigger asChild>
                                 <Button variant="outline">{cancelText}</Button>
                             </Dialog.ActionTrigger>
-                            <Button type="submit" form={formId}>
-                                {confirmText}
-                            </Button>
+                            {formId && (
+                                <Button type="submit" form={formId}>
+                                    {confirmText}
+                                </Button>
+                            )}
                         </Dialog.Footer>
                         <Dialog.CloseTrigger asChild>
                             <CloseButton size="sm" />
