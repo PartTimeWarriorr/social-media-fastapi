@@ -69,7 +69,7 @@ const Post = ({ post, details }: PostProps) => {
     const handleDelete = async () => {
         try {
             await deletePost(post.id);
-            navigate("/");
+            navigate(-1);
         } catch (err) {
             console.error(err);
         }

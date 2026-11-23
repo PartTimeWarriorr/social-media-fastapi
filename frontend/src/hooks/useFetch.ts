@@ -13,7 +13,7 @@ const useFetch = <T>(url: string, requireAuth: boolean = false): UseFetchResult<
     const [loading, setLoading] = useState(true);
 
     const requestHeaders = new Headers();
-    if (requireAuth) {
+    // if (requireAuth) {
         const accessToken = localStorage.getItem("access_token");
         // if (!accessToken) {
         //     throw new Error("You need to log in first.");
@@ -22,7 +22,7 @@ const useFetch = <T>(url: string, requireAuth: boolean = false): UseFetchResult<
             requestHeaders.set("Authorization", `Bearer ${accessToken}`);
         }
 
-    }
+    // }
     useEffect(() => {
         fetch(url, {headers: requestHeaders})
             .then((res) => {

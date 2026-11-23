@@ -18,7 +18,7 @@ async def create_admin():
         admin = User(
             name="Admin",
             email="admin@test.com",
-            password=settings.admin_pass.get_secret_value(),
+            password=get_password_hash(settings.admin_pass.get_secret_value()),
             is_admin=True,
         )
 

@@ -6,12 +6,12 @@ import type ProfileParams from "@/types/ProfileParams";
 import Feed from "./Feed";
 import { useContext } from "react";
 import AppContext from "@/AppContext";
+import UpdateUserButton from "../buttons/UpdateUserButton";
 
 const Profile = () => {
     const params = useParams<ProfileParams>();
     const { user } = useContext(AppContext)!;
-    const isOwner = user?.id === params.id;
-    const navigate = useNavigate();
+    const isOwner = Number(user?.id) === Number(params.id);
     const {
         data: userData,
         error,
@@ -24,10 +24,6 @@ const Profile = () => {
     if (!userData) {
         return <p>User not found.</p>;
     }
-
-    const handleClickEdit = () => {
-        navigate(`/user/${params.id}/edit`);
-    };
 
     return (
         <>
@@ -49,14 +45,9 @@ const Profile = () => {
                     </Avatar.Root>
                     <Text fontSize="2xl">{userData.name}</Text>
                     {isOwner && (
-                        <Button
-                            position="absolute"
-                            top="1rem"
-                            right="1rem"
-                            onClick={handleClickEdit}
-                        >
-                            Edit Profile
-                        </Button>
+                        <Box position="absolute" top="1rem" right="1rem">
+                            <UpdateUserButton userId={Number(user?.id)} />
+                        </Box>
                     )}
                 </Card.Header>
                 <Card.Body>

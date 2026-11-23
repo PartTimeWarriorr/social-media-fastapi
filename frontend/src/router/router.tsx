@@ -9,6 +9,7 @@ import Group from "@/components/pages/Group";
 import { Text } from "@chakra-ui/react";
 import CreateGroupButton from "@/components/buttons/CreateGroupButton";
 import MyGroups from "@/components/pages/MyGroups";
+import UpdateUserButton from "@/components/buttons/UpdateUserButton";
 
 const routes = [
     {
@@ -22,7 +23,7 @@ const routes = [
     },
     {
         path: "demo",
-        element: <CreateGroupButton/>
+        element: <UpdateUserButton userId={3}/>
     },
     {
         path: "login",

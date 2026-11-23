@@ -20,6 +20,7 @@ const getMe = async (): Promise<UserSchema | null> => {
         }
 
         const data: UserSchema = await res.json();
+        console.log(data);
 
         return data;
     } catch (err) {

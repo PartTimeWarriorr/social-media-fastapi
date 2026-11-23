@@ -15,7 +15,7 @@ class PostBase(BaseModel):
 class PostCreate(BaseModel):
     title: str = Form(min_length=1, max_length=100)
     content: str = Form(min_length=1)
-    image: UploadFile | None = File(None)
+    image: UploadFile | None = File(default=None)
     group_id: int | None = Form(default=None)
     visibility: Visibility = Form(default=lambda: Visibility.PUBLIC)
 
