@@ -298,7 +298,7 @@ async def login_for_token(
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    access_token = create_access_token(data={"sub": user.name})
+    access_token = create_access_token(data={"sub": str(user.id)})
 
     return Token(access_token=access_token, token_type="bearer")
 

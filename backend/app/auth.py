@@ -20,7 +20,7 @@ class Token(BaseModel):
 
 
 class TokenData(BaseModel):
-    username: str | None = None
+    user_id: int | None = None
 
 
 password_hash = PasswordHash.recommended()
@@ -81,14 +81,16 @@ async def get_current_user(
             settings.secret_key.get_secret_value(),
             algorithms=[settings.algorithm],
         )
-        username = payload.get("sub")
-        if username is None:
+
+        user_id = payload.get("sub")
+        if user_id is None:
             raise credentials_exception
-        token_data = TokenData(username=username)
+
+        token_data = TokenData(user_id=int(user_id))
     except InvalidTokenError:
         raise credentials_exception
 
-    result = await db.execute(select(User).where(User.name == token_data.username))
+    result = await db.execute(select(User).where(User.id == token_data.user_id))
     user = result.scalars().first()
 
     if user is None:
@@ -103,29 +105,31 @@ async def get_current_user_optional(
     if token is None:
         return None
 
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
+    return await get_current_user(db, token)
 
-    try:
-        payload = jwt.decode(
-            token,
-            settings.secret_key.get_secret_value(),
-            algorithms=[settings.algorithm],
-        )
-        username = payload.get("sub")
-        if username is None:
-            raise credentials_exception
-        token_data = TokenData(username=username)
-    except InvalidTokenError:
-        raise credentials_exception
+    # credentials_exception = HTTPException(
+    #     status_code=status.HTTP_401_UNAUTHORIZED,
+    #     detail="Could not validate credentials",
+    #     headers={"WWW-Authenticate": "Bearer"},
+    # )
 
-    result = await db.execute(select(User).where(User.name == token_data.username))
-    user = result.scalars().first()
+    # try:
+    #     payload = jwt.decode(
+    #         token,
+    #         settings.secret_key.get_secret_value(),
+    #         algorithms=[settings.algorithm],
+    #     )
+    #     username = payload.get("sub")
+    #     if username is None:
+    #         raise credentials_exception
+    #     token_data = TokenData(username=username)
+    # except InvalidTokenError:
+    #     raise credentials_exception
 
-    if user is None:
-        raise credentials_exception
+    # result = await db.execute(select(User).where(User.name == token_data.username))
+    # user = result.scalars().first()
 
-    return user
+    # if user is None:
+    #     raise credentials_exception
+
+    # return user
