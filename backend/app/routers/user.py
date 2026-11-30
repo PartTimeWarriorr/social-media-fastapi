@@ -1,6 +1,7 @@
 from pathlib import Path
 from typing import Annotated
 
+from app.filtering import FilteringParams
 from app.models import GroupMember
 from app.schemas.group import GroupMemberResponse, GroupMembershipResponse
 from fastapi import Depends, HTTPException, Response, UploadFile, status
@@ -17,6 +18,7 @@ from ..auth import (
     authenticate_user,
     create_access_token,
     get_current_user,
+    get_current_user_optional,
     get_password_hash,
 )
 from ..db import AsyncDatabaseDependency
@@ -325,3 +327,22 @@ async def get_group_memberships(
         for row in memberships
     ]
     return response
+
+
+@user_router.get("/", response_model=list[UserPublic])
+async def get_users(
+    current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
+    filtering_params: FilteringParams,
+    db: AsyncDatabaseDependency,
+):
+    query = select(User).where(User.name.icontains(filtering_params.search))
+    # Za men ne pravi logika da tyrsish sebe si
+    query = (
+        query.where(User.name != current_user.name)
+        if current_user is not None
+        else query
+    )
+    result = await db.execute(query)
+    users = result.scalars().all()
+
+    return users
