@@ -7,7 +7,6 @@ const CreateSurveyButton = () => {
             formId="createSurveyForm"
             title="Create Survey"
             confirmText="Publish"
-            cancelText="Cancel"
             openText="Create Survey"
         >
             <CreateSurveyForm formId="createSurveyForm"/>

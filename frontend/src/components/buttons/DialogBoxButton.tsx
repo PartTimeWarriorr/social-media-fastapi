@@ -6,7 +6,6 @@ interface DialogBoxButtonProps {
     onOpenChange?: (open: boolean) => void;
     openText: string;
     title: string;
-    cancelText: string;
     confirmText?: string;
     formId?: string;
     headerAction?: React.ReactNode;
@@ -18,7 +17,6 @@ const DialogBoxButton = ({
     onOpenChange,
     openText,
     title,
-    cancelText,
     headerAction = <></>,
     confirmText = "Confirm",
     formId,

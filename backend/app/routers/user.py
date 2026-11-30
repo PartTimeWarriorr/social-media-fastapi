@@ -3,7 +3,7 @@ from typing import Annotated
 
 from app.filtering import FilteringParams
 from app.models import GroupMember
-from app.schemas.group import GroupMemberResponse, GroupMembershipResponse
+from app.schemas.group import GroupMembershipResponse
 from fastapi import Depends, HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from fastapi.routing import APIRouter

@@ -7,7 +7,6 @@ const CreatePostButton = () => {
             formId="createPostForm"
             title="Create Post"
             confirmText="Publish"
-            cancelText="Cancel"
             openText="Create Post"
         >
             <CreatePostForm formId="createPostForm" />

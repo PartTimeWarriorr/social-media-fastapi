@@ -19,7 +19,6 @@ const ManageGroupMembersButton = ({ groupId }: ManageGroupMembersButtonProps) =>
     return (
         <DialogBoxButton
             openText="Manage Members"
-            cancelText="Close"
             title="Manage Group Members"
             open={open}
             onOpenChange={(isOpen) => {
@@ -160,9 +159,10 @@ const AddMembersTab = ({ groupId }: ManageGroupMembersButtonProps) => {
                                 key={u.id}
                                 groupId={groupId}
                                 user={u}
-                                onAdded={(memberId) => {
-                                    // setUsers((prev) => prev.filter((u) => u.id !== memberId));
-                                }}
+                                // onAdded={(memberId) => {
+                                // setUsers((prev) => prev.filter((u) => u.id !== memberId));
+                                // }}
+                                onAdded={() => {}}
                             />
                         ))
                     ) : (

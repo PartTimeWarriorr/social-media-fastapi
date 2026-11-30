@@ -1,6 +1,6 @@
 import { addGroupMember } from "@/api/group";
 import type { UserSchema } from "@/types/UserSchemas";
-import { HStack, Box, Button, Text, Avatar } from "@chakra-ui/react";
+import { HStack, Button, Text, Avatar } from "@chakra-ui/react";
 interface AddGroupMemberBoxProps {
     groupId: number;
     user: UserSchema;

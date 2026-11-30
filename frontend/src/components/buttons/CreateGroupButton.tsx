@@ -8,7 +8,6 @@ const CreateGroupButton = () => {
             formId="createGroupForm"
             title="Create Group"
             confirmText="Publish"
-            cancelText="Cancel"
             openText="Create Group"
         >
             <CreateGroupForm formId="createGroupForm" />

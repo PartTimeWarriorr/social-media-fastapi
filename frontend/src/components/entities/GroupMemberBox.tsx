@@ -3,7 +3,6 @@ import { Button, Avatar, Box, HStack, Icon, Text } from "@chakra-ui/react";
 import RoleDropdown from "./RoleDropdown";
 import { useState } from "react";
 import { changeGroupMemberRole, removeGroupMember } from "@/api/group";
-import { GiBootKick } from "react-icons/gi";
 import { IoCloseOutline } from "react-icons/io5";
 
 interface GroupMemberBoxProps {
