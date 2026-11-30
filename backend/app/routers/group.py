@@ -3,8 +3,10 @@ from typing import Annotated
 
 from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
+from app.filtering import FilteringParams
 from app.image_utils import ImageType, process_image
 from app.models import Group, GroupMember, Post
+from app.models.user import User
 from app.permissions import has_moderator_role, has_owner_role
 from app.queries import (
     get_group_by_id,
@@ -218,6 +220,7 @@ async def delete_group(
 async def get_group_members(
     group_id: int,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    filtering_params: FilteringParams,
     db: AsyncDatabaseDependency,
 ):
     group = await get_group_by_id(group_id, db)
@@ -235,7 +238,10 @@ async def get_group_members(
 
     result = await db.execute(
         select(GroupMember)
-        .where(GroupMember.group_id == group_id)
+        .where(
+            GroupMember.group_id == group_id,
+            GroupMember.user.has(User.name.contains(filtering_params.search)),
+        )
         .options(selectinload(GroupMember.user))
     )
     rows = result.scalars().all()

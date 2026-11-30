@@ -1,4 +1,4 @@
-import { Button, CloseButton, Dialog, Portal } from "@chakra-ui/react";
+import { Button, CloseButton, Dialog, Portal, HStack } from "@chakra-ui/react";
 
 interface DialogBoxButtonProps {
     open: boolean;
@@ -8,6 +8,7 @@ interface DialogBoxButtonProps {
     cancelText: string;
     confirmText?: string;
     formId?: string;
+    headerAction?: React.ReactNode;
     children: React.ReactNode;
 }
 
@@ -17,6 +18,7 @@ const DialogBoxButton = ({
     openText,
     title,
     cancelText,
+    headerAction = <></>,
     confirmText = "Confirm",
     formId,
     children,
@@ -29,7 +31,7 @@ const DialogBoxButton = ({
             unmountOnExit
         >
             <Dialog.Trigger asChild>
-                <Button variant="solid" size="sm">
+                <Button variant="outline" size="sm">
                     {openText}
                 </Button>
             </Dialog.Trigger>
@@ -38,13 +40,17 @@ const DialogBoxButton = ({
                 <Dialog.Positioner>
                     <Dialog.Content>
                         <Dialog.Header>
-                            <Dialog.Title>{title}</Dialog.Title>
+                            {/* <Dialog.Title>{title}</Dialog.Title> */}
+                            <HStack align={"center"} justifyContent={"space-between"} w={"90%"}>
+                                <Dialog.Title>{title}</Dialog.Title>
+                                {headerAction}
+                            </HStack>
                         </Dialog.Header>
                         <Dialog.Body>{children}</Dialog.Body>
                         <Dialog.Footer>
-                            <Dialog.ActionTrigger asChild>
+                            {/* <Dialog.ActionTrigger asChild>
                                 <Button variant="outline">{cancelText}</Button>
-                            </Dialog.ActionTrigger>
+                            </Dialog.ActionTrigger> */}
                             {formId && (
                                 <Button type="submit" form={formId}>
                                     {confirmText}
