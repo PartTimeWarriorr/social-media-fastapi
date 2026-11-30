@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import DialogBoxButton from "./DialogBoxButton";
-import { Button, Icon, Input, VStack } from "@chakra-ui/react";
+import { Text, Button, Icon, Input, VStack } from "@chakra-ui/react";
 import { getGroupMembers } from "@/api/group";
 import type { GroupMemberSchema } from "@/types/GroupMemberSchemas";
 import GroupMemberBox from "../entities/GroupMemberBox";
@@ -18,7 +18,6 @@ const ManageGroupMembersButton = ({ groupId }: ManageGroupMembersButtonProps) =>
 
     useEffect(() => {
         if (!open) return;
-        console.log(`fetching for ${query}`);
         const fetchMembers = async () => {
             setLoading(true);
 
@@ -71,8 +70,7 @@ const ManageGroupMembersButton = ({ groupId }: ManageGroupMembersButtonProps) =>
                     }}
                 />
                 <VStack>
-                    {!loading &&
-                        users.length > 0 &&
+                    {!loading && users.length > 0 ? (
                         users.map((u) => (
                             <GroupMemberBox
                                 key={u.id}
@@ -83,7 +81,10 @@ const ManageGroupMembersButton = ({ groupId }: ManageGroupMembersButtonProps) =>
                                     setUsers((prev) => prev.filter((u) => u.id !== memberId));
                                 }}
                             />
-                        ))}
+                        ))
+                    ) : (
+                        <Text>No users found.</Text>
+                    )}
                 </VStack>
             </VStack>
         </DialogBoxButton>

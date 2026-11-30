@@ -12,7 +12,7 @@ interface GroupMemberBoxProps {
     kicking: boolean;
     onRemoved: (userId: number) => void;
 }
-const GroupMemberBox = ({ groupId, groupMember, kicking, onRemoved}: GroupMemberBoxProps) => {
+const GroupMemberBox = ({ groupId, groupMember, kicking, onRemoved }: GroupMemberBoxProps) => {
     const [role, setRole] = useState<Role>(groupMember.role);
 
     const handleRoleChange = async (newRole: Role) => {
@@ -30,7 +30,7 @@ const GroupMemberBox = ({ groupId, groupMember, kicking, onRemoved}: GroupMember
     const handleKickMember = async () => {
         try {
             await removeGroupMember(groupId, groupMember.id);
-            onRemoved(groupMember.id); 
+            onRemoved(groupMember.id);
         } catch (err) {
             console.error(err);
         }
@@ -56,7 +56,13 @@ const GroupMemberBox = ({ groupId, groupMember, kicking, onRemoved}: GroupMember
             <HStack gap="1">
                 <RoleDropdown defaultRole={role} onChangeRole={(r) => handleRoleChange(r)} />
                 <Box width={kicking ? "2rem" : 0} opacity={kicking ? 1 : 0} transition={"all 0.2s"}>
-                    <Button minW="2.5rem" variant="ghost" p={0} color="red" onClick={() => handleKickMember()}>
+                    <Button
+                        minW="2.5rem"
+                        variant="ghost"
+                        p={0}
+                        color="red"
+                        onClick={() => handleKickMember()}
+                    >
                         <Icon as={IoCloseOutline} boxSize={"2rem"} />
                     </Button>
                 </Box>
