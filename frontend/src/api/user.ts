@@ -1,4 +1,4 @@
-import type { UserUpdateSchema } from "@/types/UserSchemas";
+import type { UserSchema, UserUpdateSchema } from "@/types/UserSchemas";
 import { API_URL, apiRequest } from "./requests";
 
 export const getUserPictureUrl = (id: number) => {
@@ -32,5 +32,11 @@ export const deleteUser = (id: number) => {
     return apiRequest(`/user/${id}`, {
         method: "DELETE",
         requireAuth: true,
+    });
+};
+
+export const getUsers = (query: string) => {
+    return apiRequest<UserSchema[]>(`/user?search=${query}`, {
+        requireAuth: false,
     });
 };

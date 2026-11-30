@@ -1,5 +1,5 @@
 export type UserSchema = {
-    id: string;
+    id: number;
     name: string;
     biography: string;
     image_file: string;
