@@ -28,7 +28,7 @@ from app.types import Role
 from fastapi import APIRouter, Depends, File, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
@@ -240,7 +240,7 @@ async def get_group_members(
         select(GroupMember)
         .where(
             GroupMember.group_id == group_id,
-            GroupMember.user.has(User.name.contains(filtering_params.search)),
+            GroupMember.user.has(User.name.icontains(filtering_params.search)),
         )
         .options(selectinload(GroupMember.user))
     )
