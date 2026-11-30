@@ -1,7 +1,8 @@
 import { Button, CloseButton, Dialog, Portal, HStack } from "@chakra-ui/react";
+import { useState } from "react";
 
 interface DialogBoxButtonProps {
-    open: boolean;
+    open?: boolean;
     onOpenChange?: (open: boolean) => void;
     openText: string;
     title: string;
@@ -13,7 +14,7 @@ interface DialogBoxButtonProps {
 }
 
 const DialogBoxButton = ({
-    open = false,
+    open,
     onOpenChange,
     openText,
     title,
@@ -23,10 +24,22 @@ const DialogBoxButton = ({
     formId,
     children,
 }: DialogBoxButtonProps) => {
+    const [internalOpen, setInternalOpen] = useState(false);
+
+    const isOpen = open ?? internalOpen;
+
+    const handleOpenChange = (nextOpen: boolean) => {
+        if (open === undefined) {
+            setInternalOpen(nextOpen);
+        }
+
+        onOpenChange?.(nextOpen);
+    };
+
     return (
         <Dialog.Root
-            open={open}
-            onOpenChange={(details) => onOpenChange?.(details.open)}
+            open={isOpen}
+            onOpenChange={(details) => handleOpenChange?.(details.open)}
             lazyMount
             unmountOnExit
         >
