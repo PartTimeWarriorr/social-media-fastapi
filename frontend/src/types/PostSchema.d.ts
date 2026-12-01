@@ -1,10 +1,10 @@
 import type UserSchema from "./UserSchemas";
 
 type PostSchema = {
-    id: string;
+    id: number;
     title: string;
     content: string;
-    creator_id: string;
+    creator_id: number;
     creator: UserSchema;
     created_at: string;
     image_file: string;

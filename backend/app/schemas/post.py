@@ -20,8 +20,7 @@ class PostCreate(BaseModel):
     visibility: Visibility = Form(default=lambda: Visibility.PUBLIC)
 
 
-class PostUpdate(PostBase):
-    title: str | None = None
+class PostUpdate(BaseModel):
     content: str | None = None
 
 

@@ -17,7 +17,7 @@ export const createSurvey = (data: {
     });
 };
 
-export const updateSurvey = (id: string, data: { content: string }) => {
+export const updateSurvey = (id: number, data: { content: string }) => {
     return apiRequest<SurveySchema>(`/survey/${id}`, {
         method: "PATCH",
         body: data,
@@ -25,7 +25,7 @@ export const updateSurvey = (id: string, data: { content: string }) => {
     });
 };
 
-export const deleteSurvey = (id: string) => {
+export const deleteSurvey = (id: number) => {
     return apiRequest<void>(`/survey/${id}`, {
         method: "DELETE",
         requireAuth: true,
@@ -33,19 +33,19 @@ export const deleteSurvey = (id: string) => {
 };
 
 // TODO: change this to not require auth
-export const getSurveyResults = (id: string) => {
+export const getSurveyResults = (id: number) => {
     return apiRequest<SurveyResultsSchema>(`/survey/${id}/results`, {
         requireAuth: true,
     });
 };
 
-export const getSurveyOwnVote = (id: string) => {
+export const getSurveyOwnVote = (id: number) => {
     return apiRequest<SurveyOption>(`/survey/${id}/own-vote`, {
         requireAuth: true,
     });
 };
 
-export const voteOnSurvey = (id: string, data: { optionId: string }) => {
+export const voteOnSurvey = (id: number, data: { optionId: number }) => {
     return apiRequest<SurveySchema>(`/survey/${id}/vote`, {
         method: "POST",
         body: { option_id: data.optionId },

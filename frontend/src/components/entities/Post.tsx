@@ -23,7 +23,6 @@ type PostProps = {
 };
 
 const Post = ({ post, details }: PostProps) => {
-    const [title, setTitle] = useState(post.title);
     const [content, setContent] = useState(post.content);
     const [editing, setEditing] = useState(false);
 
@@ -42,7 +41,6 @@ const Post = ({ post, details }: PostProps) => {
     };
 
     const resetDraft = () => {
-        setTitle(post.title);
         setContent(post.content);
     };
 
@@ -56,9 +54,8 @@ const Post = ({ post, details }: PostProps) => {
     };
     const handleUpdate = async () => {
         try {
-            const data = await updatePost(post.id, { title, content });
+            const data = await updatePost(post.id, { content });
 
-            setTitle(data.title);
             setContent(data.content);
             setEditing(false);
         } catch (err) {
@@ -119,17 +116,7 @@ const Post = ({ post, details }: PostProps) => {
                     borderRadius="4px"
                     cursor="pointer"
                 >
-                    {editing ? (
-                        <Input
-                            onChange={(e) => setTitle(e.target.value)}
-                            type="text"
-                            name="title"
-                            value={title}
-                            placeholder={title}
-                        />
-                    ) : (
-                        <Heading mt="-1rem">{title}</Heading>
-                    )}
+                    <Heading mt="-1rem">{post.title}</Heading>
                     {editing ? (
                         <Input
                             onChange={(e) => setContent(e.target.value)}

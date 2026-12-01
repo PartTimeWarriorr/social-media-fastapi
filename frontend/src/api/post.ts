@@ -15,7 +15,7 @@ export const createPost = (data: FormData) => {
     });
 };
 
-export const updatePost = (id: string, data: { title: string; content: string }) => {
+export const updatePost = (id: number, data: { content: string }) => {
     return apiRequest<PostSchema>(`/post/${id}`, {
         method: "PATCH",
         body: data,
@@ -23,7 +23,7 @@ export const updatePost = (id: string, data: { title: string; content: string })
     });
 };
 
-export const deletePost = (id: string) => {
+export const deletePost = (id: number) => {
     return apiRequest<void>(`/post/${id}`, {
         method: "DELETE",
         requireAuth: true,
