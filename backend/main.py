@@ -7,7 +7,7 @@ from app.routers.group import group_router
 from app.routers.post import post_router
 from app.routers.survey import survey_router
 from app.routers.user import user_router
-from app.seed import create_admin, create_data
+from app.seed import create_admin, create_posts, create_users
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -22,16 +22,13 @@ async def lifespan(_app: FastAPI):
     await dispose()
     await create_tables()
 
-    await create_admin()
-    await create_data()
-
-    yield
-    # await create_tables()
     # await create_admin()
     # await create_data()
-    # yield
-    # await delete_tables()
-    # await dispose()
+    await create_admin()
+    # await create_users()
+    # await create_posts()
+
+    yield
 
 
 app = FastAPI(lifespan=lifespan)
