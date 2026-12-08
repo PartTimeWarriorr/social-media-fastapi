@@ -1,5 +1,5 @@
 import { createGroup } from "@/api/group";
-import { VStack, Input, Textarea, FileUpload, Button} from "@chakra-ui/react";
+import { VStack, Input, Textarea, FileUpload, Button } from "@chakra-ui/react";
 import { HiUpload } from "react-icons/hi";
 interface CreateGroupFormProps {
     formId: string;
@@ -7,9 +7,11 @@ interface CreateGroupFormProps {
 const CreateGroupForm = ({ formId }: CreateGroupFormProps) => {
     const handleSubmit = async (e: React.SubmitEvent) => {
         e.preventDefault();
-        
+
         try {
             const formData = new FormData(e.target);
+            const image = formData.get("icon");
+            if (image instanceof File && image.size === 0) formData.delete("icon");
             await createGroup(formData);
         } catch (err) {
             console.error(err);
@@ -19,7 +21,11 @@ const CreateGroupForm = ({ formId }: CreateGroupFormProps) => {
         <form id={formId} onSubmit={handleSubmit}>
             <VStack gap="1rem">
                 <Input name="name" placeholder="Group name" required />
-                <Textarea name="description" placeholder="What's the purpose of your group" required />
+                <Textarea
+                    name="description"
+                    placeholder="What's the purpose of your group"
+                    required
+                />
                 <FileUpload.Root maxFiles={1} accept={["image/*"]} maxFileSize={1000 * 1000 * 10}>
                     <FileUpload.HiddenInput name="icon" />
                     <FileUpload.Trigger asChild>

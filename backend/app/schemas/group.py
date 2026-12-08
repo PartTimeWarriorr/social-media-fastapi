@@ -38,7 +38,7 @@ class GroupResponse(GroupBase):
 class GroupCreate(BaseModel):
     name: str = Form(min_length=1, max_length=50)
     description: str = Form(min_length=1)
-    icon: UploadFile = File()
+    icon: UploadFile | None = File(default=None)
 
 
 class GroupUpdate(BaseModel):

@@ -4,6 +4,7 @@ import { useContext } from "react";
 import { Link, useNavigate } from "react-router";
 import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
+import CreateGroupButton from "./CreateGroupButton";
 
 const SideBar = () => {
     const { user } = useContext(AppContext)!;
@@ -40,7 +41,8 @@ const SideBar = () => {
                     <>
                         <CreatePostButton />
                         <CreateSurveyButton />
-                <Button onClick={() => navigate("/my-groups")}>My Groups</Button>
+                        <CreateGroupButton />
+                        <Button onClick={() => navigate("/my-groups")}>My Groups</Button>
                     </>
                 )}
             </VStack>

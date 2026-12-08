@@ -160,21 +160,22 @@ async def create_group(
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
     db: AsyncDatabaseDependency,
 ):
-    content = await group_dict.icon.read()
 
-    try:
-        filename = await run_in_threadpool(
-            process_image, content=content, image_type=ImageType.GROUP_PIC
-        )
-    except UnidentifiedImageError as err:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Invalid image file. Please upload a valid image.",
-        ) from err
+    if group_dict.icon:
+        content = await group_dict.icon.read()
+        try:
+            filename = await run_in_threadpool(
+                process_image, content=content, image_type=ImageType.GROUP_PIC
+            )
+        except UnidentifiedImageError as err:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid image file. Please upload a valid image.",
+            ) from err
     new_group = Group(
         name=group_dict.name,
         description=group_dict.description,
-        image_file=filename,
+        image_file=filename if group_dict.icon is not None else None,
         creator_id=current_user.id,
     )
 
