@@ -1,6 +1,7 @@
 import { HiUpload } from "react-icons/hi";
 import { Button, FileUpload, Input, Switch, Textarea, VStack } from "@chakra-ui/react";
 import { useState } from "react";
+import { createPost } from "@/api/post";
 
 interface CreatePostFormProps {
     formId: string;
@@ -12,29 +13,16 @@ const CreatePostForm = ({ formId }: CreatePostFormProps) => {
     const handleSubmit = async (e: React.SubmitEvent) => {
         e.preventDefault();
 
-        const accessToken = localStorage.getItem("access_token");
-        if (!accessToken) {
-            throw new Error("You need to log in first.");
-        }
+        try {
+            const formData = new FormData(e.target);
 
-        const formData = new FormData(e.target);
+            const image = formData.get("image");
+            if (image instanceof File && image.size === 0) formData.delete("image");
 
-        const image = formData.get("image");
-        if (image instanceof File && image.size === 0)
-            formData.delete("image");
-
-        formData.append("visibility", privateForm ? "private" : "public");
-
-        const response = await fetch("http://localhost:8000/post/", {
-            method: "POST",
-            body: formData,
-            headers: {
-                Authorization: `Bearer ${accessToken}`,
-            },
-        });
-
-        if (!response.ok) {
-            throw new Error(`Opps ${response.statusText}`);
+            formData.append("visibility", privateForm ? "private" : "public");
+            await createPost(formData);
+        } catch (err) {
+            console.error(err);
         }
     };
     return (

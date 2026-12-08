@@ -18,6 +18,12 @@ export const createSurvey = (data: {
     });
 };
 
+export const getSurveyById = (id: number) => {
+    return apiRequest<SurveySchema>(`/survey/${id}`, {
+        requireAuth: false,
+    });
+};
+
 export const updateSurvey = (id: number, data: { content: string }) => {
     return apiRequest<SurveySchema>(`/survey/${id}`, {
         method: "PATCH",
@@ -56,12 +62,6 @@ export const voteOnSurvey = (id: number, data: { optionId: number }) => {
 
 export const getPublicSurveys = (page: number = 1, limit: number = 20) => {
     return apiRequest<SurveySchema[]>(`/survey/?page=${page}&limit=${limit}`, {
-        requireAuth: false,
-    });
-};
-
-export const getSurveyComments = (id: number, page: number = 1, limit: number = 20) => {
-    return apiRequest<CommentSchema[]>(`/survey/${id}/comments`, {
         requireAuth: false,
     });
 };

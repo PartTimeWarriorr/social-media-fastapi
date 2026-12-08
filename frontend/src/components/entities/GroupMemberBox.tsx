@@ -1,6 +1,6 @@
 import type { GroupMemberSchema, Role } from "@/types/GroupMemberSchemas";
-import { Button, Avatar, Box, HStack, Icon, Text } from "@chakra-ui/react";
-import RoleDropdown from "./RoleDropdown";
+import { Select, Button, Avatar, Box, HStack, Icon, Text } from "@chakra-ui/react";
+import { createListCollection } from "@chakra-ui/react";
 import { useState } from "react";
 import { changeGroupMemberRole, removeGroupMember } from "@/api/group";
 import { IoCloseOutline } from "react-icons/io5";
@@ -71,3 +71,51 @@ const GroupMemberBox = ({ groupId, groupMember, kicking, onRemoved }: GroupMembe
 };
 
 export default GroupMemberBox;
+
+interface RoleDropdownProps {
+    defaultRole: Role;
+    onChangeRole: (r: Role) => void;
+}
+
+const RoleDropdown = ({ defaultRole, onChangeRole }: RoleDropdownProps) => {
+    return (
+        <Select.Root
+            collection={roles}
+            size="sm"
+            width="8rem"
+            value={[defaultRole]}
+            onValueChange={(e) => onChangeRole(e.value[0] as Role)}
+        >
+            <Select.HiddenSelect />
+
+            <Select.Control>
+                <Select.Trigger>
+                    <Select.ValueText
+                        placeholder={roles.items.find((i) => i.value === defaultRole)?.label}
+                    />
+                </Select.Trigger>
+                <Select.IndicatorGroup>
+                    <Select.Indicator />
+                </Select.IndicatorGroup>
+            </Select.Control>
+
+            <Select.Positioner>
+                <Select.Content>
+                    {roles.items.map((role) => (
+                        <Select.Item item={role} key={role.value}>
+                            {role.label}
+                        </Select.Item>
+                    ))}
+                </Select.Content>
+            </Select.Positioner>
+        </Select.Root>
+    );
+};
+
+const roles = createListCollection<{ label: string; value: Role }>({
+    items: [
+        { label: "Owner", value: "owner" },
+        { label: "Moderator", value: "moderator" },
+        { label: "Member", value: "member" },
+    ],
+});

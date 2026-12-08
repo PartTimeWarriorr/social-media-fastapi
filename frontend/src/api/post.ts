@@ -42,9 +42,3 @@ export const getPublicPosts = (page: number = 1, limit: number = 20) => {
         requireAuth: false,
     });
 };
-
-export const getPostComments = (id: number, page: number = 1, limit: number = 20) => {
-    return apiRequest<CommentSchema[]>(`/post/${id}/comments`, {
-        requireAuth: false,
-    });
-};

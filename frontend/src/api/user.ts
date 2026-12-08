@@ -7,6 +7,12 @@ export const getUserPictureUrl = (id: number) => {
     return `${API_URL}/user/${id}/picture`;
 };
 
+export const getUserById = (id: number) => {
+    return apiRequest<UserSchema>(`/user/${id}`, {
+        requireAuth: false,
+    });
+};
+
 export const updateUser = (id: number, data: UserUpdateSchema) => {
     return apiRequest(`/user/${id}`, {
         method: "PATCH",
@@ -37,8 +43,8 @@ export const deleteUser = (id: number) => {
     });
 };
 
-export const getUsers = (query: string) => {
-    return apiRequest<UserSchema[]>(`/user?search=${query}`, {
+export const getUsers = (query: string, page: number = 1, limit: number = 20) => {
+    return apiRequest<UserSchema[]>(`/user?search=${query}&page=${page}&limit=${limit}`, {
         requireAuth: false,
     });
 };

@@ -4,19 +4,17 @@ import { Button, Avatar, Card, Text, Box } from "@chakra-ui/react";
 import type { UserSchema } from "@/types/UserSchemas";
 import type ProfileParams from "@/types/ProfileParams";
 import Feed from "./Feed";
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import AppContext from "@/AppContext";
 import UpdateUserButton from "../buttons/UpdateUserButton";
+import { getUserById } from "@/api/user";
 
 const Profile = () => {
     const params = useParams<ProfileParams>();
     const { user } = useContext(AppContext)!;
     const isOwner = Number(user?.id) === Number(params.id);
-    const {
-        data: userData,
-        error,
-        loading,
-    } = useFetch<UserSchema>(`http://127.0.0.1:8000/user/${params.id}`);
+    const initRequest = useCallback(() => getUserById(Number(params.id)), [params]);
+    const { data: userData, error, loading } = useFetch<UserSchema>(initRequest);
 
     if (loading) return <p>Loading user profile...</p>;
     if (error) return <p>Error loading user.</p>;

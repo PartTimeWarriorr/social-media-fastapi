@@ -1,14 +1,14 @@
-import useFetch from "@/hooks/useFetch";
 import Post from "../entities/Post";
 import type PostSchema from "@/types/PostSchema";
-import { Center, Box, Stack, Tabs, Text, Spinner, SelectTrigger } from "@chakra-ui/react";
+import { Tabs } from "@chakra-ui/react";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import Survey from "../entities/Survey";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { getPublicSurveys } from "@/api/survey";
 import { getPublicPosts } from "@/api/post";
 import { getUserPosts, getUserSurveys } from "@/api/user";
 import { getGroupPosts, getGroupSurveys } from "@/api/group";
+import InfiniteScroll from "../entities/InfiniteScroll";
 
 type FeedType = "PUBLIC" | "PUBLIC_USER" | "GROUP";
 type FeedData = {
@@ -93,12 +93,15 @@ function getFeedRequest(
 }
 
 const PostFeed = (props: FeedProps) => {
+    const [posts, setPosts] = useState<PostSchema[]>([]);
     const request = useCallback((page: number) => getFeedRequest(props, "post", page), [props]);
     return (
         <InfiniteScroll
             fetchRequest={request}
             EntityComponent={Post}
             getEntityProps={(post) => ({ post, details: false })}
+            entities={posts}
+            setEntities={setPosts}
             emptyMessage="No posts yet."
             endOfResultsMessage="End of feed."
         />
@@ -106,97 +109,17 @@ const PostFeed = (props: FeedProps) => {
 };
 
 const SurveyFeed = (props: FeedProps) => {
+    const [surveys, setSurveys] = useState<SurveySchema[]>([]);
     const request = useCallback((page: number) => getFeedRequest(props, "survey", page), [props]);
     return (
         <InfiniteScroll
             fetchRequest={request}
             EntityComponent={Survey}
             getEntityProps={(survey) => ({ survey, details: false })}
+            entities={surveys}
+            setEntities={setSurveys}
             emptyMessage="No surveys yet."
             endOfResultsMessage="End of feed."
         />
-    );
-};
-
-interface InfiniteScrollProps<T, P> {
-    fetchRequest: (page: number) => Promise<T[]>;
-    EntityComponent: React.ComponentType<P>;
-    getEntityProps: (entity: T) => P;
-    emptyMessage: string;
-    endOfResultsMessage: string;
-}
-
-const InfiniteScroll = <T extends { id: number }, P>({
-    fetchRequest,
-    EntityComponent,
-    getEntityProps,
-    emptyMessage,
-    endOfResultsMessage,
-}: InfiniteScrollProps<T, P>) => {
-    const [entities, setEntities] = useState<T[]>([]);
-    const [page, setPage] = useState(1);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<Error | null>(null);
-    const [end, setEnd] = useState(false);
-
-    const observableRef = useRef<HTMLDivElement>(null);
-
-    const handleIntersect = useCallback(async () => {
-        try {
-            setLoading(true);
-            const data = await fetchRequest(page);
-            if (data.length === 0) {
-                setEnd(true);
-                return;
-            }
-            setEntities((prev) => [...prev, ...data]);
-            setPage((page) => page + 1);
-        } catch (err) {
-            if (err instanceof Error) {
-                console.error(err);
-                setError(err);
-            }
-        } finally {
-            setLoading(false);
-        }
-    }, [page, fetchRequest]);
-
-    useEffect(() => {
-        const element = observableRef.current;
-        if (!element) return;
-        const options = {
-            root: null,
-            rootMargin: "30px",
-            threshold: 1.0,
-        };
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) handleIntersect();
-            });
-        }, options);
-        observer.observe(element);
-
-        return () => {
-            observer.disconnect();
-        };
-    }, [handleIntersect]);
-
-    return (
-        <>
-            <Stack gap="1rem" mt="0.5rem" mb="0.5rem">
-                {entities.length === 0 && !loading && <Center>{emptyMessage}</Center>}
-                {entities.length >= 0 &&
-                    entities.map((entity) => (
-                        <EntityComponent key={entity.id} {...getEntityProps(entity)} />
-                    ))}
-            </Stack>
-            {loading && (
-                <Center>
-                    <Spinner />
-                </Center>
-            )}
-            {error && <Center>Error...</Center>}
-            <>{end ? <Center>{endOfResultsMessage}</Center> : <Box ref={observableRef}></Box>}</>
-        </>
     );
 };

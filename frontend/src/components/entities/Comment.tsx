@@ -1,4 +1,5 @@
 import { deleteComment, updateComment } from "@/api/comment";
+import { getUserPictureUrl } from "@/api/user";
 import AppContext from "@/AppContext";
 import type { CommentSchema } from "@/types/CommentSchemas";
 import { Avatar, Card, HStack, Text, Button, Input } from "@chakra-ui/react";
@@ -57,7 +58,7 @@ const Comment = ({ comment, onCommentUpdated, onCommentDeleted }: CommentProps) 
                     >
                         <Avatar.Root size="md">
                             <Avatar.Image
-                                src={`http://127.0.0.1:8000/user/${comment.creator_id}/picture`}
+                                src={getUserPictureUrl(Number(comment.creator_id))}
                                 alt={comment.creator.name}
                             />
                             <Avatar.Fallback />

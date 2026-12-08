@@ -2,37 +2,22 @@ import { Button, Textarea } from "@chakra-ui/react";
 import { useState } from "react";
 import type EntityType from "@/types/EntityType";
 import type { CommentSchema } from "@/types/CommentSchemas";
+import { createComment } from "@/api/comment";
 
 interface CreateCommentFormProps {
     entityType: EntityType;
-    entityId: string;
+    entityId: number;
     onCommentCreated: (newComment: CommentSchema) => void;
 }
 
-const CreateCommentForm = ({ entityType, entityId, onCommentCreated}: CreateCommentFormProps) => {
+const CreateCommentForm = ({ entityType, entityId, onCommentCreated }: CreateCommentFormProps) => {
     const [content, setContent] = useState("");
     const handleSubmit = async (e: React.SubmitEvent) => {
         e.preventDefault();
         try {
-            const accessToken = localStorage.getItem("access_token");
-            if (!accessToken) {
-                throw new Error("You need to log in first.");
-            }
-
-            const res = await fetch(`http://localhost:8000/${entityType}/${entityId}/comments`, {
-                method: "POST",
-                body: JSON.stringify({ content }),
-                headers: {
-                    Authorization: `Bearer ${accessToken}`,
-                    "Content-Type": "application/json",
-                },
+            const data: CommentSchema = await createComment(Number(entityId), entityType, {
+                content,
             });
-
-            if (!res.ok) {
-                throw new Error("Error when trying to comment");
-            }
-
-            const data: CommentSchema = await res.json();
             onCommentCreated(data);
         } catch (err) {
             console.error(err);
