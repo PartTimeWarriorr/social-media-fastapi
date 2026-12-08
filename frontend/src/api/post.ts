@@ -1,6 +1,7 @@
 import { apiRequest } from "./requests";
 import type PostSchema from "@/types/PostSchema";
 import { API_URL } from "./requests";
+import { CommentSchema } from "@/types/CommentSchemas";
 
 export const getPostPictureUrl = (id: number) => {
     return `${API_URL}/post/${id}/picture`;
@@ -29,3 +30,15 @@ export const deletePost = (id: number) => {
         requireAuth: true,
     });
 };
+
+export const getPublicPosts = (page: number = 1, limit: number = 20) => {
+    return apiRequest<PostSchema[]>(`/post?page=${page}&limit=${limit}`, {
+        requireAuth: false,
+    });
+};
+
+export const getPostComments = (id: number, page: number = 1, limit: number = 20) => {
+    return apiRequest<CommentSchema[]>(`/post/${id}/comments`, {
+        requireAuth: false,
+    })
+}

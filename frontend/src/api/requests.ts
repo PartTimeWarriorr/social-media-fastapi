@@ -15,16 +15,10 @@ export const apiRequest = async <T>(endpoint: string, options: RequestOptions): 
         requestHeaders.set("Content-Type", "application/json");
     }
 
-    // if (requireAuth) {
-        const accessToken = localStorage.getItem("access_token");
-        // if (!accessToken) {
-        //     throw new Error("You need to log in first.");
-        // }
-        if (accessToken) {
-            requestHeaders.set("Authorization", `Bearer ${accessToken}`);
-        }
-
-    // }
+    const accessToken = localStorage.getItem("access_token");
+    if (accessToken) {
+        requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+    }
 
     const res = await fetch(`${API_URL}${endpoint}`, {
         ...rest,
@@ -49,4 +43,3 @@ const bodyHelper = (body?: unknown): BodyInit | undefined => {
     if (body instanceof FormData) return body;
     return JSON.stringify(body);
 };
-

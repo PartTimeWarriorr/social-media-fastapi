@@ -1,6 +1,8 @@
 import { API_URL, apiRequest } from "./requests";
 import type { GroupSchema } from "@/types/GroupSchemas";
 import type { GroupMemberSchema, GroupMembershipSchema, Role } from "@/types/GroupMemberSchemas";
+import type PostSchema from "@/types/PostSchema";
+import type { SurveySchema } from "@/types/SurveySchemas";
 export const getGroupPictureUrl = (id: number) => {
     return `${API_URL}/group/${id}/picture`;
 };
@@ -55,6 +57,18 @@ export const addGroupMember = (groupId: number, userId: number) => {
 export const removeGroupMember = (groupId: number, userId: number) => {
     return apiRequest<void>(`/group/${groupId}/members/${userId}`, {
         method: "DELETE",
+        requireAuth: true,
+    });
+};
+
+export const getGroupPosts = (id: number, page: number = 1, limit: number = 20) => {
+    return apiRequest<PostSchema[]>(`/group/${id}/posts?page=${page}&limit=${limit}`, {
+        requireAuth: true,
+    });
+};
+
+export const getGroupSurveys = (id: number, page: number = 1, limit: number = 20) => {
+    return apiRequest<SurveySchema[]>(`/group/${id}/surveys?page=${page}&limit=${limit}`, {
         requireAuth: true,
     });
 };

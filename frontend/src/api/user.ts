@@ -1,5 +1,7 @@
 import type { UserSchema, UserUpdateSchema } from "@/types/UserSchemas";
 import { API_URL, apiRequest } from "./requests";
+import type PostSchema from "@/types/PostSchema";
+import type { SurveySchema } from "@/types/SurveySchemas";
 
 export const getUserPictureUrl = (id: number) => {
     return `${API_URL}/user/${id}/picture`;
@@ -37,6 +39,18 @@ export const deleteUser = (id: number) => {
 
 export const getUsers = (query: string) => {
     return apiRequest<UserSchema[]>(`/user?search=${query}`, {
+        requireAuth: false,
+    });
+};
+
+export const getUserPosts = (id: number, page: number = 1, limit: number = 20) => {
+    return apiRequest<PostSchema[]>(`/user/${id}/posts?page=${page}&limit=${limit}`, {
+        requireAuth: false,
+    });
+};
+
+export const getUserSurveys = (id: number, page: number = 1, limit: number = 20) => {
+    return apiRequest<SurveySchema[]>(`/user/${id}/surveys?page=${page}&limit=${limit}`, {
         requireAuth: false,
     });
 };

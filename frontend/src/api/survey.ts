@@ -1,3 +1,4 @@
+import type { CommentSchema } from "@/types/CommentSchemas";
 import { apiRequest } from "./requests";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import type { SurveyResultsSchema } from "@/types/SurveySchemas";
@@ -50,5 +51,17 @@ export const voteOnSurvey = (id: number, data: { optionId: number }) => {
         method: "POST",
         body: { option_id: data.optionId },
         requireAuth: true,
+    });
+};
+
+export const getPublicSurveys = (page: number = 1, limit: number = 20) => {
+    return apiRequest<SurveySchema[]>(`/survey/?page=${page}&limit=${limit}`, {
+        requireAuth: false,
+    });
+};
+
+export const getSurveyComments = (id: number, page: number = 1, limit: number = 20) => {
+    return apiRequest<CommentSchema[]>(`/survey/${id}/comments`, {
+        requireAuth: false,
     });
 };
