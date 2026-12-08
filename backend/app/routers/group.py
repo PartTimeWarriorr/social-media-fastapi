@@ -5,8 +5,9 @@ from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
 from app.filtering import FilteringParams
 from app.image_utils import ImageType, process_image
-from app.models import Group, GroupMember, Post
+from app.models import Group, GroupMember, Post, Survey
 from app.models.user import User
+from app.pagination import PaginationParams
 from app.permissions import has_moderator_role, has_owner_role
 from app.queries import (
     get_group_by_id,
@@ -24,7 +25,7 @@ from app.schemas.group import (
 from app.schemas.post import PostResponse
 from app.schemas.survey import SurveyResponse
 from app.schemas.user import UserPrivate, UserPublic, UserPublicMember
-from app.types import Role
+from app.types import Role, Visibility
 from fastapi import APIRouter, Depends, File, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
@@ -80,17 +81,14 @@ async def get_profile_picture(group_id: int, db: AsyncDatabaseDependency):
 @group_router.get("/{group_id}/posts", response_model=list[PostResponse])
 async def get_group_posts(
     group_id: int,
+    pagination_params: PaginationParams,
     current_user: Annotated[
         UserPrivate,
         Depends(get_current_user),
     ],
     db: AsyncDatabaseDependency,
 ):
-    result = await db.execute(
-        select(Group)
-        .where(Group.id == group_id)
-        .options(selectinload(Group.posts).selectinload(Post.creator))
-    )
+    result = await db.execute(select(Group).where(Group.id == group_id))
     group = result.scalars().first()
 
     if group is None:
@@ -105,12 +103,22 @@ async def get_group_posts(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
 
-    return group.posts
+    result = await db.execute(
+        select(Post)
+        .where(Post.group_id == group_id, Post.visibility == Visibility.PRIVATE)
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
+        .options(selectinload(Post.creator))
+    )
+    posts = result.scalars().all()
+
+    return posts
 
 
 @group_router.get("/{group_id}/surveys", response_model=list[SurveyResponse])
 async def get_group_surveys(
     group_id: int,
+    pagination_params: PaginationParams,
     current_user: Annotated[
         UserPrivate,
         Depends(get_current_user),
@@ -134,7 +142,16 @@ async def get_group_surveys(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
 
-    return group.surveys
+    result = await db.execute(
+        select(Survey)
+        .where(Survey.group_id == group_id, Survey.visibility == Visibility.PRIVATE)
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
+        .options(selectinload(Survey.creator), selectinload(Survey.options))
+    )
+    surveys = result.scalars().all()
+
+    return surveys
 
 
 @group_router.post("/", response_model=GroupResponse)

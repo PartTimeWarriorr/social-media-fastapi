@@ -3,6 +3,7 @@ from typing import Annotated
 
 from app.filtering import FilteringParams
 from app.models import GroupMember
+from app.pagination import PaginationParams
 from app.schemas.group import GroupMembershipResponse
 from fastapi import Depends, HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
@@ -127,7 +128,7 @@ async def delete_user(
 
 @user_router.get("/{user_id}/posts", response_model=list[PostResponse])
 async def get_user_public_posts(
-    user_id: int, db: AsyncDatabaseDependency
+    user_id: int, pagination_params: PaginationParams, db: AsyncDatabaseDependency
 ) -> list[PostResponse]:
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -140,16 +141,18 @@ async def get_user_public_posts(
     result = await db.execute(
         select(Post)
         .where(Post.creator_id == user_id, Post.visibility == Visibility.PUBLIC)
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
         .options(selectinload(Post.creator))
     )
-    post = result.scalars().all()
+    posts = result.scalars().all()
 
-    return post
+    return posts
 
 
 @user_router.get("/{user_id}/surveys", response_model=list[SurveyResponse])
 async def get_user_public_surveys(
-    user_id: int, db: AsyncDatabaseDependency
+    user_id: int, pagination_params: PaginationParams,db: AsyncDatabaseDependency
 ) -> list[SurveyResponse]:
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -162,11 +165,13 @@ async def get_user_public_surveys(
     result = await db.execute(
         select(Survey)
         .where(Survey.creator_id == user_id, Survey.visibility == Visibility.PUBLIC)
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
         .options(selectinload(Survey.creator), selectinload(Survey.options))
     )
-    post = result.scalars().all()
+    surveys = result.scalars().all()
 
-    return post
+    return surveys
 
 
 @user_router.get("/{user_id}/picture", response_class=FileResponse)
