@@ -1,10 +1,14 @@
 import useFetch from "@/hooks/useFetch";
 import Post from "../entities/Post";
 import type PostSchema from "@/types/PostSchema";
-import { Stack, Tabs } from "@chakra-ui/react";
+import { Center, Box, Stack, Tabs, Text, Spinner } from "@chakra-ui/react";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import Survey from "../entities/Survey";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { getPublicSurveys } from "@/api/survey";
+import { getPublicPosts } from "@/api/post";
+import { getUserPosts, getUserSurveys } from "@/api/user";
+import { getGroupPosts, getGroupSurveys } from "@/api/group";
 
 type FeedType = "PUBLIC" | "PUBLIC_USER" | "GROUP";
 type FeedData = {
@@ -46,25 +50,72 @@ const Feed = (props: FeedProps) => {
 
 export default Feed;
 
-function getFeedUrl(props: FeedProps, entity: "post" | "survey"): string {
-    switch (props.feedtype) {
-        case "PUBLIC":
-            return `http://localhost:8000/${entity}`;
-        case "PUBLIC_USER":
-            return `http://localhost:8000/user/${props.userId}/${entity}s`;
-        case "GROUP":
-            return `http://localhost:8000/group/${props.groupId}/${entity}s`;
+function getFeedRequest(
+    props: FeedProps,
+    entity: "survey",
+    page?: number,
+    limit?: number,
+): Promise<SurveySchema[]>;
+function getFeedRequest(
+    props: FeedProps,
+    entity: "post",
+    page?: number,
+    limit?: number,
+): Promise<PostSchema[]>;
+function getFeedRequest(
+    props: FeedProps,
+    entity: "post" | "survey",
+    page: number = 1,
+    limit: number = 20,
+) {
+    switch (entity) {
+        case "post":
+            switch (props.feedtype) {
+                case "PUBLIC":
+                    return getPublicPosts(page, limit);
+                case "PUBLIC_USER":
+                    return getUserPosts(Number(props.userId), page, limit);
+                case "GROUP":
+                    return getGroupPosts(Number(props.groupId), page, limit);
+            }
+            break;
+
+        case "survey":
+            switch (props.feedtype) {
+                case "PUBLIC":
+                    return getPublicSurveys(page, limit);
+                case "PUBLIC_USER":
+                    return getUserSurveys(Number(props.userId), page, limit);
+                case "GROUP":
+                    return getGroupSurveys(Number(props.groupId), page, limit);
+            }
     }
 }
 
 const PostFeed = (props: FeedProps) => {
-    const url = getFeedUrl(props, "post");
-    const hasGroupId = props.feedtype === "GROUP" && props.groupId !== "";
-    const { data: posts, error, loading } = useFetch<Array<PostSchema>>(url, hasGroupId);
+    const [page, setPage] = useState(2);
+    const [end, setEnd] = useState(false);
+    const initRequest = useCallback(() => getFeedRequest(props, "post", 1), [props]);
+    const { data: posts, error, loading, setData: setPosts } = useFetch<PostSchema[]>(initRequest);
 
-    if (loading) return <p>Loading feed...</p>;
-    if (error) return <p>Error loading feed: {error.message}</p>;
-    if (!posts) return <p>Feed not found.</p>;
+    const handleIntersect = async () => {
+        try {
+            const request = getFeedRequest(props, "post", page);
+            const newPosts = await request;
+            if (newPosts.length === 0) {
+                setEnd(true);
+                return;
+            }
+            setPosts((prev) => (!prev ? newPosts : [...prev, ...newPosts]));
+            setPage((prev) => prev + 1);
+        } catch (err) {
+            console.error(err);
+        }
+    };
+
+    if (loading) return <Center><Spinner /></Center>;
+    if (error) return <Center>Error loading feed: {error.message}</Center>;
+    if (!posts) return <Center>Feed not found.</Center>;
 
     return (
         <>
@@ -73,18 +124,43 @@ const PostFeed = (props: FeedProps) => {
                 {posts.length >= 0 &&
                     posts.map((post) => <Post key={post.id} post={post} details={false} />)}
             </Stack>
+            <IntersectionField onIntersect={handleIntersect} endOfFeed={end} />
         </>
     );
 };
 
 const SurveyFeed = (props: FeedProps) => {
-    const url = getFeedUrl(props, "survey");
-    const hasGroupId = props.feedtype === "GROUP" && props.groupId !== "";
-    const { data: surveys, error, loading } = useFetch<Array<SurveySchema>>(url, hasGroupId);
+    const [page, setPage] = useState(2);
+    const [end, setEnd] = useState(false);
+    const initRequest = useCallback(() => getFeedRequest(props, "survey", 1), [props]);
+    const {
+        data: surveys,
+        error,
+        loading,
+        setLoading,
+        setData: setSurveys,
+    } = useFetch<SurveySchema[]>(initRequest);
 
-    if (loading) return <p>Loading feed...</p>;
-    if (error) return <p>Error loading feed: {error.message}</p>;
-    if (!surveys) return <p>Feed not found.</p>;
+    const handleIntersect = async () => {
+        try {
+            const request = getFeedRequest(props, "survey", page);
+            const newSurveys = await request;
+            if (newSurveys.length === 0) {
+                setEnd(true);
+                return;
+            }
+            setSurveys((prev) => (!prev ? newSurveys : [...prev, ...newSurveys]));
+            setPage((prev) => prev + 1);
+        } catch (err) {
+            console.error(err);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    if (loading) return <Center><Spinner /></Center>;
+    if (error) return <Center>Error loading feed: {error.message}</Center>;
+    if (!surveys) return <Center>Feed not found.</Center>;
 
     return (
         <>
@@ -95,6 +171,36 @@ const SurveyFeed = (props: FeedProps) => {
                         <Survey key={survey.id} survey={survey} details={false} />
                     ))}
             </Stack>
+            <IntersectionField onIntersect={handleIntersect} endOfFeed={end} />
         </>
     );
+};
+
+interface IntersectionFieldProps {
+    onIntersect: () => Promise<void>;
+    endOfFeed: boolean;
+}
+const IntersectionField = ({ onIntersect, endOfFeed }: IntersectionFieldProps) => {
+    const observableRef = useRef<HTMLDivElement>(null);
+    useEffect(() => {
+        const element = observableRef.current;
+        if (!element) return;
+        const options = {
+            root: null,
+            rootMargin: "30px",
+            threshold: 1.0,
+        };
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) onIntersect();
+            });
+        }, options);
+        observer.observe(element);
+
+        return () => {
+            observer.disconnect();
+        };
+    }, [onIntersect]);
+
+    return <>{endOfFeed ? <Center>End of feed</Center> : <Box ref={observableRef}></Box>}</>;
 };
