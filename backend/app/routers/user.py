@@ -152,7 +152,7 @@ async def get_user_public_posts(
 
 @user_router.get("/{user_id}/surveys", response_model=list[SurveyResponse])
 async def get_user_public_surveys(
-    user_id: int, pagination_params: PaginationParams,db: AsyncDatabaseDependency
+    user_id: int, pagination_params: PaginationParams, db: AsyncDatabaseDependency
 ) -> list[SurveyResponse]:
     result = await db.execute(select(User).where(User.id == user_id))
     user = result.scalars().first()
@@ -338,9 +338,15 @@ async def get_group_memberships(
 async def get_users(
     current_user: Annotated[UserPrivate | None, Depends(get_current_user_optional)],
     filtering_params: FilteringParams,
+    pagination_params: PaginationParams,
     db: AsyncDatabaseDependency,
 ):
-    query = select(User).where(User.name.icontains(filtering_params.search))
+    query = (
+        select(User)
+        .where(User.name.icontains(filtering_params.search))
+        .offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
+    )
     # Za men ne pravi logika da tyrsish sebe si
     query = (
         query.where(User.name != current_user.name)
