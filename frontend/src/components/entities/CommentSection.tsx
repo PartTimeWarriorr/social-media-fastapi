@@ -7,18 +7,28 @@ import CreateCommentForm from "../forms/CreateCommentForm";
 import type EntityType from "@/types/EntityType";
 
 interface CommentSectionProps {
-    entityId: string;
+    entityId: number;
     entityType: EntityType;
+}
+
+function getCommentSectionRequest(entityId: number, entity: EntityType) {
+    
 }
 
 const CommentSection = ({ entityId, entityType }: CommentSectionProps) => {
     const [addingComment, setAddingComment] = useState(false);
+    // const {
+    //     data: comments,
+    //     error,
+    //     loading,
+    //     setData: setComments,
+    // } = useFetch<CommentSchema[]>(`http://localhost:8000/${entityType}/${entityId}/comments`);
     const {
         data: comments,
         error,
         loading,
         setData: setComments,
-    } = useFetch<Array<CommentSchema>>(`http://localhost:8000/${entityType}/${entityId}/comments`);
+    } = useFetch<CommentSchema[]>(`http://localhost:8000/${entityType}/${entityId}/comments`);
 
     const handleCommentCreated = (newComment: CommentSchema) => {
         setComments((prev) => [...(prev ?? []), newComment]);
@@ -31,7 +41,7 @@ const CommentSection = ({ entityId, entityType }: CommentSectionProps) => {
         );
     };
 
-    const handleCommentDeleted = (commentId: string) => {
+    const handleCommentDeleted = (commentId: number) => {
         setComments((prev) => (prev ?? []).filter((c) => c.id !== commentId));
     };
 
@@ -52,9 +62,22 @@ const CommentSection = ({ entityId, entityType }: CommentSectionProps) => {
                     {addingComment ? "Cancel" : "Add Comment"}
                 </Button>
             </HStack>
-            {addingComment && <CreateCommentForm entityType={entityType} entityId={entityId} onCommentCreated={handleCommentCreated}/>}
+            {addingComment && (
+                <CreateCommentForm
+                    entityType={entityType}
+                    entityId={entityId}
+                    onCommentCreated={handleCommentCreated}
+                />
+            )}
             {comments.length >= 0 ? (
-                comments.map((comment) => <Comment key={comment.id} comment={comment} onCommentUpdated={handleCommentUpdated} onCommentDeleted={handleCommentDeleted}/>)
+                comments.map((comment) => (
+                    <Comment
+                        key={comment.id}
+                        comment={comment}
+                        onCommentUpdated={handleCommentUpdated}
+                        onCommentDeleted={handleCommentDeleted}
+                    />
+                ))
             ) : (
                 <p>No comments yet.</p>
             )}

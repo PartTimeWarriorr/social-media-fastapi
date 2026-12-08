@@ -7,7 +7,7 @@ import { useContext, useState } from "react";
 interface CommentProps {
     comment: CommentSchema;
     onCommentUpdated: (updatedComment: CommentSchema) => void;
-    onCommentDeleted: (commentId: string) => void;
+    onCommentDeleted: (commentId: number) => void;
 }
 
 const Comment = ({ comment, onCommentUpdated, onCommentDeleted }: CommentProps) => {

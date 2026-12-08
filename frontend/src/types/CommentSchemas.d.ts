@@ -5,10 +5,10 @@ export type CommentUpdateSchema = {
 };
 
 export type CommentSchema = {
-    id: string;
+    id: number;
     creator: UserSchema;
-    creator_id: string;
-    post_id?: string;
-    survey_id?: string;
+    creator_id: number;
+    post_id?: number;
+    survey_id?: number;
     content: string;
 };
