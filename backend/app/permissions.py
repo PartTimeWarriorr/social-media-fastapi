@@ -121,6 +121,9 @@ async def can_manage_resource(
 async def can_view_resource(
     db: AsyncSession, user: UserPrivate | None, resource: Post | Survey
 ):
+    if resource.visibility == "public":
+        return
+
     if user is not None and user.is_admin:
         return
 
