@@ -15,9 +15,11 @@ export const apiRequest = async <T>(endpoint: string, options: RequestOptions): 
         requestHeaders.set("Content-Type", "application/json");
     }
 
-    const accessToken = localStorage.getItem("access_token");
-    if (accessToken) {
-        requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+    if (requireAuth) {
+        const accessToken = localStorage.getItem("access_token");
+        if (accessToken) {
+            requestHeaders.set("Authorization", `Bearer ${accessToken}`);
+        }
     }
 
     const res = await fetch(`${API_URL}${endpoint}`, {
