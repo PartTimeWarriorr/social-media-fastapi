@@ -1,7 +1,7 @@
 import useFetch from "@/hooks/useFetch";
 import Post from "../entities/Post";
 import type PostSchema from "@/types/PostSchema";
-import { Center, Box, Stack, Tabs, Text, Spinner } from "@chakra-ui/react";
+import { Center, Box, Stack, Tabs, Text, Spinner, SelectTrigger } from "@chakra-ui/react";
 import type { SurveySchema } from "@/types/SurveySchemas";
 import Survey from "../entities/Survey";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -93,95 +93,74 @@ function getFeedRequest(
 }
 
 const PostFeed = (props: FeedProps) => {
-    const [page, setPage] = useState(2);
-    const [end, setEnd] = useState(false);
-    const initRequest = useCallback(() => getFeedRequest(props, "post", 1), [props]);
-    const { data: posts, error, loading, setData: setPosts } = useFetch<PostSchema[]>(initRequest);
-
-    const handleIntersect = async () => {
-        try {
-            const request = getFeedRequest(props, "post", page);
-            const newPosts = await request;
-            if (newPosts.length === 0) {
-                setEnd(true);
-                return;
-            }
-            setPosts((prev) => (!prev ? newPosts : [...prev, ...newPosts]));
-            setPage((prev) => prev + 1);
-        } catch (err) {
-            console.error(err);
-        }
-    };
-
-    if (loading) return <Center><Spinner /></Center>;
-    if (error) return <Center>Error loading feed: {error.message}</Center>;
-    if (!posts) return <Center>Feed not found.</Center>;
-
+    const request = useCallback((page: number) => getFeedRequest(props, "post", page), [props]);
     return (
-        <>
-            <Stack gap="1rem" mt="0.5rem" mb="0.5rem">
-                {posts.length === 0 && <p>No posts yet.</p>}
-                {posts.length >= 0 &&
-                    posts.map((post) => <Post key={post.id} post={post} details={false} />)}
-            </Stack>
-            <IntersectionField onIntersect={handleIntersect} endOfFeed={end} />
-        </>
+        <InfiniteScroll
+            fetchRequest={request}
+            EntityComponent={Post}
+            getEntityProps={(post) => ({ post, details: false })}
+            emptyMessage="No posts yet."
+            endOfResultsMessage="End of feed."
+        />
     );
 };
 
 const SurveyFeed = (props: FeedProps) => {
-    const [page, setPage] = useState(2);
-    const [end, setEnd] = useState(false);
-    const initRequest = useCallback(() => getFeedRequest(props, "survey", 1), [props]);
-    const {
-        data: surveys,
-        error,
-        loading,
-        setLoading,
-        setData: setSurveys,
-    } = useFetch<SurveySchema[]>(initRequest);
-
-    const handleIntersect = async () => {
-        try {
-            const request = getFeedRequest(props, "survey", page);
-            const newSurveys = await request;
-            if (newSurveys.length === 0) {
-                setEnd(true);
-                return;
-            }
-            setSurveys((prev) => (!prev ? newSurveys : [...prev, ...newSurveys]));
-            setPage((prev) => prev + 1);
-        } catch (err) {
-            console.error(err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    if (loading) return <Center><Spinner /></Center>;
-    if (error) return <Center>Error loading feed: {error.message}</Center>;
-    if (!surveys) return <Center>Feed not found.</Center>;
-
+    const request = useCallback((page: number) => getFeedRequest(props, "survey", page), [props]);
     return (
-        <>
-            <Stack gap="1rem" mt="0.5rem" mb="0.5rem">
-                {surveys.length === 0 && <p>No surveys yet.</p>}
-                {surveys.length >= 0 &&
-                    surveys.map((survey) => (
-                        <Survey key={survey.id} survey={survey} details={false} />
-                    ))}
-            </Stack>
-            <IntersectionField onIntersect={handleIntersect} endOfFeed={end} />
-        </>
+        <InfiniteScroll
+            fetchRequest={request}
+            EntityComponent={Survey}
+            getEntityProps={(survey) => ({ survey, details: false })}
+            emptyMessage="No surveys yet."
+            endOfResultsMessage="End of feed."
+        />
     );
 };
 
-interface IntersectionFieldProps {
-    onIntersect: () => Promise<void>;
-    endOfFeed: boolean;
+interface InfiniteScrollProps<T, P> {
+    fetchRequest: (page: number) => Promise<T[]>;
+    EntityComponent: React.ComponentType<P>;
+    getEntityProps: (entity: T) => P;
+    emptyMessage: string;
+    endOfResultsMessage: string;
 }
-const IntersectionField = ({ onIntersect, endOfFeed }: IntersectionFieldProps) => {
+
+const InfiniteScroll = <T extends { id: number }, P>({
+    fetchRequest,
+    EntityComponent,
+    getEntityProps,
+    emptyMessage,
+    endOfResultsMessage,
+}: InfiniteScrollProps<T, P>) => {
+    const [entities, setEntities] = useState<T[]>([]);
+    const [page, setPage] = useState(1);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState<Error | null>(null);
+    const [end, setEnd] = useState(false);
+
     const observableRef = useRef<HTMLDivElement>(null);
+
+    const handleIntersect = useCallback(async () => {
+        try {
+            setLoading(true);
+            const data = await fetchRequest(page);
+            if (data.length === 0) {
+                setEnd(true);
+                return;
+            }
+            setEntities((prev) => [...prev, ...data]);
+            setPage((page) => page + 1);
+        } catch (err) {
+            if (err instanceof Error) {
+                console.error(err);
+                setError(err);
+            }
+        } finally {
+            setLoading(false);
+        }
+    }, [page, fetchRequest]);
+
     useEffect(() => {
         const element = observableRef.current;
         if (!element) return;
@@ -192,7 +171,7 @@ const IntersectionField = ({ onIntersect, endOfFeed }: IntersectionFieldProps) =
         };
         const observer = new IntersectionObserver((entries) => {
             entries.forEach((entry) => {
-                if (entry.isIntersecting) onIntersect();
+                if (entry.isIntersecting) handleIntersect();
             });
         }, options);
         observer.observe(element);
@@ -200,7 +179,24 @@ const IntersectionField = ({ onIntersect, endOfFeed }: IntersectionFieldProps) =
         return () => {
             observer.disconnect();
         };
-    }, [onIntersect]);
+    }, [handleIntersect]);
 
-    return <>{endOfFeed ? <Center>End of feed</Center> : <Box ref={observableRef}></Box>}</>;
+    return (
+        <>
+            <Stack gap="1rem" mt="0.5rem" mb="0.5rem">
+                {entities.length === 0 && !loading && <Center>{emptyMessage}</Center>}
+                {entities.length >= 0 &&
+                    entities.map((entity) => (
+                        <EntityComponent key={entity.id} {...getEntityProps(entity)} />
+                    ))}
+            </Stack>
+            {loading && (
+                <Center>
+                    <Spinner />
+                </Center>
+            )}
+            {error && <Center>Error...</Center>}
+            <>{end ? <Center>{endOfResultsMessage}</Center> : <Box ref={observableRef}></Box>}</>
+        </>
+    );
 };
