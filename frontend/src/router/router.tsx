@@ -7,61 +7,67 @@ import SideBar from "@/components/buttons/SideBar";
 import SurveyDetails from "@/components/pages/SurveyDetails";
 import Group from "@/components/pages/Group";
 import { Text } from "@chakra-ui/react";
-import CreateGroupButton from "@/components/buttons/CreateGroupButton";
 import MyGroups from "@/components/pages/MyGroups";
-import UpdateUserButton from "@/components/buttons/UpdateUserButton";
+import ProtectedRoute from "./ProtectedRoute";
+import AuthSessionHandler from "./AuthSessionHandler";
 
 const routes = [
     {
-        path: "/",
-        element: (
-            <>
-                <SideBar />
-                <Feed feedtype="PUBLIC"/>
-            </>
-        ),
+        element: <AuthSessionHandler />,
+        children: [
+            {
+                path: "/",
+                element: (
+                    <>
+                        <SideBar />
+                        <Feed feedtype="PUBLIC" />
+                    </>
+                ),
+            },
+            {
+                path: "login",
+                element: <LoginForm />,
+            },
+            {
+                path: "register",
+                element: <Text>Register here.</Text>,
+            },
+            {
+                path: "post/:id",
+                element: <PostDetails />,
+            },
+            {
+                path: "survey/:id",
+                element: <SurveyDetails />,
+            },
+            {
+                path: "users",
+                // element:
+            },
+            {
+                path: "user/:id",
+                element: (
+                    <>
+                        <SideBar />
+                        <Profile />
+                    </>
+                ),
+            },
+            {
+                element: <ProtectedRoute />,
+                children: [
+                    {
+                        path: "my-groups",
+                        element: <MyGroups />,
+                    },
+                    {
+                        path: "group/:id",
+                        element: <Group />,
+                    },
+                ],
+            },
+        ],
     },
-    {
-        path: "demo",
-        element: <UpdateUserButton userId={3}/>
-    },
-    {
-        path: "login",
-        element: <LoginForm />,
-    },
-    {
-        path: "post/:id",
-        element: <PostDetails />,
-    },
-    {
-        path: "survey/:id",
-        element: <SurveyDetails />,
-    },
-    {
-        path: "users",
-        // element:
-    },
-    {
-        path: "user/:id",
-        element: (
-            <>
-                <SideBar />
-                <Profile />
-            </>
-        ),
-    },
-    {
-        path: "user/:id/edit",
-        element: <Text>Edit page</Text>
-    },
-    {
-        path: "group/:id",
-        element: <Group/>
-    },
-    {
-        path: "my-groups",
-        element: <MyGroups/>
-    }
 ];
 
 const router = createBrowserRouter(routes);

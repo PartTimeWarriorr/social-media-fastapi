@@ -1,4 +1,4 @@
-import { Button, HStack, Text, Box } from "@chakra-ui/react";
+import { Button, Text, Box } from "@chakra-ui/react";
 import CreatePostForm from "../forms/CreatePostForm";
 import DialogBox from "./DialogBox";
 import { FaFeatherPointed } from "react-icons/fa6";
@@ -21,7 +21,6 @@ const CreatePostButton = () => {
                     <Text w="6rem" textAlign={"left"}>
                         Create Post
                     </Text>
-                    
                 </Button>
             }
         >

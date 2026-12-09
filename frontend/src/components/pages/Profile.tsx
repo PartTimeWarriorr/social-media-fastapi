@@ -1,13 +1,13 @@
-import { useNavigate, useParams } from "react-router";
+import { useParams } from "react-router";
 import useFetch from "@/hooks/useFetch";
-import { Button, Avatar, Card, Text, Box } from "@chakra-ui/react";
+import { Avatar, Card, Text, Box } from "@chakra-ui/react";
 import type { UserSchema } from "@/types/UserSchemas";
 import type ProfileParams from "@/types/ProfileParams";
 import Feed from "./Feed";
 import { useCallback, useContext } from "react";
 import AppContext from "@/AppContext";
 import UpdateUserButton from "../buttons/UpdateUserButton";
-import { getUserById } from "@/api/user";
+import { getUserById, getUserPictureUrl } from "@/api/user";
 
 const Profile = () => {
     const params = useParams<ProfileParams>();
@@ -36,7 +36,7 @@ const Profile = () => {
                         borderWidth="3px"
                     >
                         <Avatar.Image
-                            src={`http://127.0.0.1:8000/user/${params.id}/picture`}
+                            src={getUserPictureUrl(Number(params.id))}
                             alt={userData.name}
                         />
                         <Avatar.Fallback />

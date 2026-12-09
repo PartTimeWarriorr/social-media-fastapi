@@ -6,13 +6,12 @@ import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
 import CreateGroupButton from "./CreateGroupButton";
 import { getUserPictureUrl } from "@/api/user";
-import SideBarNavButton from "./SideBarNavButton";
+import RoutingLink from "./RoutingLink";
 import { IoHomeSharp } from "react-icons/io5";
 import { MdGroup } from "react-icons/md";
-import RoutingButton from "./RoutingButton";
 
 const SideBar = () => {
-    const { user } = useContext(AppContext)!;
+    const { user, logout } = useContext(AppContext)!;
     const navigate = useNavigate();
     return (
         <Box left="0" top="0" position="fixed" h="100%" w="280px" zIndex={1000} bgColor={"white"}>
@@ -34,11 +33,13 @@ const SideBar = () => {
                     </HStack>
                 ) : (
                     <>
-                        <RoutingButton to={"/login"} text={"Login"}/>
-                        <Button>Register</Button>
+                        <RoutingLink to={"/login"} trigger={<Button w="100%">Login</Button>} />
+                        <RoutingLink
+                            to={"/register"}
+                            trigger={<Button w="100%">Register</Button>}
+                        />
                     </>
                 )}
-                {/* Routing Buttons */}
                 <SideBarNavButton icon={<IoHomeSharp />} text={"Home"} to={"/"} />
                 {user !== null && (
                     <SideBarNavButton icon={<MdGroup />} text={"My Groups"} to={"/my-groups"} />
@@ -50,12 +51,38 @@ const SideBar = () => {
                         <CreateGroupButton />
                     </>
                 )}
-                <Box>
-                    Logout
-                </Box>
+                {user !== null && (
+                    <Button mt="auto" onClick={logout}>
+                        Logout
+                    </Button>
+                )}
             </VStack>
         </Box>
     );
 };
 
 export default SideBar;
+
+interface SideBarNavButtonProps {
+    icon: React.ReactNode;
+    text: string;
+    to: string;
+}
+const SideBarNavButton = ({ icon, text, to }: SideBarNavButtonProps) => {
+    return (
+        <RoutingLink
+            trigger={
+                <HStack
+                    w={"100%"}
+                    fontSize={"1.5rem"}
+                    _hover={{ color: "green.focusRing" }}
+                    transition={"all ease-in-out 0.2s"}
+                >
+                    <Box minW={"3rem"}>{icon}</Box>
+                    <Text>{text}</Text>
+                </HStack>
+            }
+            to={to}
+        />
+    );
+};

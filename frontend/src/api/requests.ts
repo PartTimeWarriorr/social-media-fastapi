@@ -28,6 +28,12 @@ export const apiRequest = async <T>(endpoint: string, options: RequestOptions): 
         headers: requestHeaders,
     });
 
+    if (res.status === 401) {
+        localStorage.removeItem("access_token");
+        window.dispatchEvent(new Event("auth:logout"));
+        throw new Error("Please log in.")
+    }
+
     if (!res.ok) {
         const message = await res.text();
         throw new Error(message || `Request failed ${res.status}`);

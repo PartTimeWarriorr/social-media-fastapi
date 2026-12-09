@@ -1,4 +1,4 @@
-import { Button, Card, Avatar, Box, Text } from "@chakra-ui/react";
+import { Card, Avatar, Box, Text } from "@chakra-ui/react";
 import { useParams } from "react-router";
 import SideBar from "../buttons/SideBar";
 import Feed from "./Feed";

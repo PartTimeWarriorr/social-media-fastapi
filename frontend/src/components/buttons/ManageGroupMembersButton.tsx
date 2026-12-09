@@ -163,10 +163,9 @@ const AddMembersTab = ({ groupId }: ManageGroupMembersButtonProps) => {
                                 key={u.id}
                                 groupId={groupId}
                                 user={u}
-                                // onAdded={(memberId) => {
-                                // setUsers((prev) => prev.filter((u) => u.id !== memberId));
-                                // }}
-                                onAdded={() => {}}
+                                onAdded={(memberId) => {
+                                setUsers((prev) => prev.filter((u) => u.id !== memberId));
+                                }}
                             />
                         ))
                     ) : (

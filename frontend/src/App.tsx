@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useState } from "react";
+import { StrictMode, useCallback, useEffect, useState } from "react";
 import { Provider } from "./components/ui/provider";
 import { RouterProvider } from "react-router";
 import router from "@/router/router";
@@ -31,9 +31,14 @@ function App() {
         fetchUser();
     }, []);
 
+    const logout = useCallback(() => {
+        localStorage.removeItem("access_token");
+        setUser(null);
+    }, []);
+
     return (
         <>
-            <AppContext value={{ user: user, setUser: setUser, refreshUser}}>
+            <AppContext value={{ user: user, setUser: setUser, refreshUser, logout}}>
                 <StrictMode>
                     <Provider defaultTheme="light">
                         <RouterProvider router={router} />

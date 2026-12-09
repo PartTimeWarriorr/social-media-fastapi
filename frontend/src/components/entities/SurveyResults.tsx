@@ -53,7 +53,7 @@ const SurveyResults = ({ results }: SurveyResultsProps) => {
                             <Box
                                 h="100%"
                                 w={`${percentage}%`}
-                                bg="blue.500"
+                                bg="green.focusRing"
                                 borderRadius="full"
                                 transition="width 0.5s ease"
                             />
