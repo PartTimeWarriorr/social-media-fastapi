@@ -1,6 +1,7 @@
 import CreateSurveyForm from "../forms/CreateSurveyForm";
 import DialogBox from "./DialogBox";
-import { Button } from "@chakra-ui/react";
+import { Button, Box, Text} from "@chakra-ui/react";
+import { FaFeatherPointed } from "react-icons/fa6";
 
 const CreateSurveyButton = () => {
     return (
@@ -9,8 +10,18 @@ const CreateSurveyButton = () => {
             title="Create Survey"
             confirmText="Publish"
             trigger={
-                <Button variant="outline" size="sm">
-                    Create Survey
+                <Button
+                    backgroundColor="green.fg"
+                    variant="solid"
+                    _hover={{ backgroundColor: "green.muted", color: "green.fg" }}
+                >
+                    <Box w="2rem" alignContent={"center"} display={"flex"}>
+                        <FaFeatherPointed />
+                    </Box>
+                    <Text w="6rem" textAlign={"left"}>
+                        Create Survey
+                    </Text>
+                    
                 </Button>
             }
         >

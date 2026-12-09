@@ -1,17 +1,13 @@
-import { Button } from "@chakra-ui/react";
-import { Link } from "react-router";
+import { Button, type ButtonProps } from "@chakra-ui/react";
+import RoutingLink from "./RoutingLink";
 
-interface RoutingButtonProps {
+interface RoutingButtonProps extends ButtonProps {
     to: string;
-    children: React.ReactNode
+    text: string;
 }
 
-const RoutingButton = ({ to, children}: RoutingButtonProps) => {
-    return (
-        <Button asChild backgroundColor={"blue.emphasized"}>
-            <Link to={to}>{children}</Link>
-        </Button>
-    );
+const RoutingButton = ({ to, text, ...props }: RoutingButtonProps) => {
+    return <RoutingLink to={to} trigger={<Button w="100%" {...props}>{text}</Button>} />;
 };
 
 export default RoutingButton;
