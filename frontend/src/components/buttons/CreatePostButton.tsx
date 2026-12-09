@@ -1,16 +1,21 @@
+import { Button } from "@chakra-ui/react";
 import CreatePostForm from "../forms/CreatePostForm";
-import DialogBoxButton from "./DialogBoxButton";
+import DialogBox from "./DialogBox";
 
 const CreatePostButton = () => {
     return (
-        <DialogBoxButton
+        <DialogBox
             formId="createPostForm"
             title="Create Post"
             confirmText="Publish"
-            openText="Create Post"
+            trigger={
+                <Button variant={"outline"} size="sm">
+                    Create Post
+                </Button>
+            }
         >
-            <CreatePostForm formId="createPostForm" />
-        </DialogBoxButton>
+            <CreatePostForm formId="createPostForm"/>
+        </DialogBox>
     );
 };
 

@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router";
 import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
 import CreateGroupButton from "./CreateGroupButton";
+import { getUserPictureUrl } from "@/api/user";
 
 const SideBar = () => {
     const { user } = useContext(AppContext)!;
@@ -22,10 +23,7 @@ const SideBar = () => {
                         onClick={() => navigate(`/user/${user.id}`)}
                     >
                         <Avatar.Root size="lg">
-                            <Avatar.Image
-                                src={`http://127.0.0.1:8000/user/${user.id}/picture`}
-                                alt={user.name}
-                            />
+                            <Avatar.Image src={getUserPictureUrl(user.id)} alt={user.name} />
                             <Avatar.Fallback />
                         </Avatar.Root>
                         <Text fontWeight="semibold">{user.name}</Text>

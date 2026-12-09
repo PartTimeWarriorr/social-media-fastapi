@@ -1,17 +1,21 @@
-// import CreatePostForm from "../forms/CreatePostForm";
+import { Button } from "@chakra-ui/react";
 import CreateGroupForm from "../forms/CreateGroupForm";
-import DialogBoxButton from "./DialogBoxButton";
+import DialogBox from "./DialogBox";
 
 const CreateGroupButton = () => {
     return (
-        <DialogBoxButton
+        <DialogBox
             formId="createGroupForm"
             title="Create Group"
             confirmText="Publish"
-            openText="Create Group"
+            trigger={
+                <Button variant={"outline"} size="sm">
+                    Create Group
+                </Button>
+            }
         >
             <CreateGroupForm formId="createGroupForm" />
-        </DialogBoxButton>
+        </DialogBox>
     );
 };
 

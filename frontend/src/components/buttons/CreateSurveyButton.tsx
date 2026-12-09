@@ -1,16 +1,21 @@
 import CreateSurveyForm from "../forms/CreateSurveyForm";
-import DialogBoxButton from "./DialogBoxButton";
+import DialogBox from "./DialogBox";
+import { Button } from "@chakra-ui/react";
 
 const CreateSurveyButton = () => {
     return (
-        <DialogBoxButton
+        <DialogBox
             formId="createSurveyForm"
             title="Create Survey"
             confirmText="Publish"
-            openText="Create Survey"
+            trigger={
+                <Button variant="outline" size="sm">
+                    Create Survey
+                </Button>
+            }
         >
-            <CreateSurveyForm formId="createSurveyForm"/>
-        </DialogBoxButton>
+            <CreateSurveyForm formId="createSurveyForm" />
+        </DialogBox>
     );
 };
 

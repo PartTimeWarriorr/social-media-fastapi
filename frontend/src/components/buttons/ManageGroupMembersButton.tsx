@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import DialogBoxButton from "./DialogBoxButton";
+import DialogBoxButton from "./DialogBox";
 import { HStack, Text, Button, Icon, Input, VStack, Tabs } from "@chakra-ui/react";
 import { getGroupMembers } from "@/api/group";
 import type { GroupMemberSchema } from "@/types/GroupMemberSchemas";
@@ -18,7 +18,11 @@ const ManageGroupMembersButton = ({ groupId }: ManageGroupMembersButtonProps) =>
     const [tab, setTab] = useState<MemberTab>("manage");
     return (
         <DialogBoxButton
-            openText="Manage Members"
+            trigger={
+                <Button variant={"outline"} size={"sm"}>
+                    Manage Members
+                </Button>
+            }
             title="Manage Group Members"
             open={open}
             onOpenChange={(isOpen) => {

@@ -1,20 +1,24 @@
 import UpdateUserForm from "../forms/UpdateUserForm";
-import DialogBoxButton from "./DialogBoxButton";
+import DialogBox from "./DialogBox";
+import { Button } from "@chakra-ui/react";
 
 interface UpdateUserButtonProps {
     userId: number;
 }
-const UpdateUserButton = ({userId}: UpdateUserButtonProps) => {
+const UpdateUserButton = ({ userId }: UpdateUserButtonProps) => {
     return (
-        <DialogBoxButton
+        <DialogBox
             formId="updateUserForm"
             title="Edit Profile"
             confirmText="Confirm"
-            cancelText="Cancel"
-            openText="Edit Profile"
+            trigger={
+                <Button variant={"outline"} size={"sm"}>
+                    Edit Profile
+                </Button>
+            }
         >
-            <UpdateUserForm formId="updateUserForm" userId={userId}/>
-        </DialogBoxButton>
+            <UpdateUserForm formId="updateUserForm" userId={userId} />
+        </DialogBox>
     );
 };
 
