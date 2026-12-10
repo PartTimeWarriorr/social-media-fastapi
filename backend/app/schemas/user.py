@@ -1,6 +1,5 @@
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
-
 from app.types import Role
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserBase(BaseModel):

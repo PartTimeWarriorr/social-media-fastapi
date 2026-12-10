@@ -1,7 +1,5 @@
 from datetime import datetime
 
-from app.schemas.post import PostResponse
-from app.schemas.survey import SurveyResponse
 from app.types import Role
 from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,8 +12,9 @@ class GroupMemberResponse(BaseModel):
     group_id: int
     role: Role
 
+
 class GroupMembershipResponse(BaseModel):
-    model_config= ConfigDict(from_attributes=True)
+    model_config = ConfigDict(from_attributes=True)
     joined_at: datetime
     user_id: int
     group_id: int

@@ -2,8 +2,8 @@ from datetime import datetime
 
 from fastapi import File, Form, UploadFile
 from pydantic import BaseModel, ConfigDict, Field
-from ..types import Visibility
 
+from ..types import Visibility
 from .user import UserPublic
 
 

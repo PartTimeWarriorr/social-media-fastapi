@@ -113,7 +113,7 @@ async def create_post(
         creator_id=current_user.id,
         image_file=filename if post_dict.image is not None else None,
         group_id=post_dict.group_id if post_dict.group_id is not None else None,
-        visibility=post_dict.visibility
+        visibility=post_dict.visibility,
     )
 
     db.add(new_post)

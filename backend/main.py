@@ -7,13 +7,13 @@ from app.routers.group import group_router
 from app.routers.post import post_router
 from app.routers.survey import survey_router
 from app.routers.user import user_router
-from app.seed import create_admin, create_posts, create_users
 from fastapi import FastAPI, Request
-from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
+
+# from backend.scripts.seed import create_admin, create_posts, create_users
 
 
 @asynccontextmanager
@@ -24,7 +24,7 @@ async def lifespan(_app: FastAPI):
 
     # await create_admin()
     # await create_data()
-    await create_admin()
+    # await create_admin()
     # await create_users()
     # await create_posts()
 
