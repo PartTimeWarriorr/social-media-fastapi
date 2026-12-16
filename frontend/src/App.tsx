@@ -5,6 +5,8 @@ import router from "@/router/router";
 import AppContext from "./AppContext";
 import getMe from "./auth/getMe";
 import type { UserSchema } from "./types/UserSchemas";
+import Toaster from "./components/ui/Toaster";
+
 function App() {
     const [user, setUser] = useState<UserSchema | null>(null);
 
@@ -42,6 +44,7 @@ function App() {
                 <StrictMode>
                     <Provider defaultTheme="light">
                         <RouterProvider router={router} />
+                        <Toaster/>
                     </Provider>
                 </StrictMode>
             </AppContext>

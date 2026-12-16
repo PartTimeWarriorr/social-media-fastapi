@@ -1,4 +1,5 @@
 import { Button, Text, Input, HStack, CloseButton, VStack } from "@chakra-ui/react";
+import { useState } from "react";
 const MAX_OPTIONS = 5;
 
 interface SurveyOptionsProps {
@@ -18,7 +19,7 @@ const SurveyOptions = ({ options, onUpdate }: SurveyOptionsProps) => {
         if (options.length >= MAX_OPTIONS) {
             console.error("Too many options!");
         } else {
-            onUpdate([...options, {id: crypto.randomUUID(), value: ""}])
+            onUpdate([...options, { id: crypto.randomUUID(), value: "" }]);
         }
     };
 
@@ -32,7 +33,9 @@ const SurveyOptions = ({ options, onUpdate }: SurveyOptionsProps) => {
                 spaceX="14rem"
             >
                 <Text>Survey options:</Text>
-                <Button onClick={addOption}>Add option +</Button>
+                <Button disabled={options.length >= MAX_OPTIONS} onClick={addOption}>
+                    Add option +
+                </Button>
             </HStack>
             <VStack>
                 {options.map((op) => (

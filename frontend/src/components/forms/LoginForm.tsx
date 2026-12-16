@@ -4,6 +4,7 @@ import { useContext, useState } from "react";
 import login from "@/auth/login";
 import { useNavigate } from "react-router";
 import AppContext from "@/AppContext";
+import appToaster from "../ui/appToaster";
 
 const LoginForm = () => {
     const context = useContext(AppContext);
@@ -26,6 +27,7 @@ const LoginForm = () => {
             navigate("/");
         } catch (error) {
             console.error(error);
+            appToaster.error("Problem when logging in.");
         }
     };
     return (

@@ -2,6 +2,7 @@ import { voteOnSurvey } from "@/api/survey";
 import type { SurveyOption } from "@/types/SurveySchemas";
 import { RadioGroup, VStack, Button } from "@chakra-ui/react";
 import { useState } from "react";
+import appToaster from "../ui/appToaster";
 
 interface SurveyVoteFormProps {
     surveyId: number;
@@ -19,6 +20,7 @@ const SurveyVoteForm = ({ surveyId, options, onVoted }: SurveyVoteFormProps) => 
             onVoted();
         } catch (err) {
             console.error(err);
+            appToaster.error("Problem when voting on survey.");
         }
     };
     return (

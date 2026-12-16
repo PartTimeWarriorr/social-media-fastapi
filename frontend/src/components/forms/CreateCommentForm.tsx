@@ -3,6 +3,7 @@ import { useState } from "react";
 import type EntityType from "@/types/EntityType";
 import type { CommentSchema } from "@/types/CommentSchemas";
 import { createComment } from "@/api/comment";
+import appToaster from "../ui/appToaster";
 
 interface CreateCommentFormProps {
     entityType: EntityType;
@@ -21,6 +22,7 @@ const CreateCommentForm = ({ entityType, entityId, onCommentCreated }: CreateCom
             onCommentCreated(data);
         } catch (err) {
             console.error(err);
+            appToaster.error("Problem when creating comment.");
         }
     };
 

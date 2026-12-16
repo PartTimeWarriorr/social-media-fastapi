@@ -1,6 +1,7 @@
 import { createGroup } from "@/api/group";
 import { VStack, Input, Textarea, FileUpload, Button } from "@chakra-ui/react";
 import { HiUpload } from "react-icons/hi";
+import appToaster from "../ui/appToaster";
 interface CreateGroupFormProps {
     formId: string;
 }
@@ -13,8 +14,10 @@ const CreateGroupForm = ({ formId }: CreateGroupFormProps) => {
             const image = formData.get("icon");
             if (image instanceof File && image.size === 0) formData.delete("icon");
             await createGroup(formData);
+            appToaster.success("Group created successfully.");
         } catch (err) {
             console.error(err);
+            appToaster.error("Problem when creating group.");
         }
     };
     return (

@@ -2,6 +2,7 @@ import { HiUpload } from "react-icons/hi";
 import { Button, FileUpload, Input, Switch, Textarea, VStack } from "@chakra-ui/react";
 import { useState } from "react";
 import { createPost } from "@/api/post";
+import appToaster from "../ui/appToaster";
 
 interface CreatePostFormProps {
     formId: string;
@@ -21,8 +22,10 @@ const CreatePostForm = ({ formId }: CreatePostFormProps) => {
 
             formData.append("visibility", privateForm ? "private" : "public");
             await createPost(formData);
+            appToaster.success("Post created successfully.");
         } catch (err) {
             console.error(err);
+            appToaster.error("Problem when creating post.");
         }
     };
     return (

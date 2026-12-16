@@ -2,6 +2,7 @@ import { VStack, Input, Textarea, Switch } from "@chakra-ui/react";
 import { useState } from "react";
 import SurveyOptions from "./SurveyOptions";
 import { createSurvey } from "@/api/survey";
+import appToaster from "../ui/appToaster";
 interface CreateSurveyFormProps {
     formId: string;
 }
@@ -27,8 +28,10 @@ const CreateSurveyForm = ({ formId }: CreateSurveyFormProps) => {
                 options: optionValues,
             };
             await createSurvey(data);
+            appToaster.success("Survey created successfully.");
         } catch (err) {
             console.error(err);
+            appToaster.error("Problem when creating survey.");
         }
     };
     return (

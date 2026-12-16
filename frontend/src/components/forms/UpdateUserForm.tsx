@@ -3,6 +3,7 @@ import AppContext from "@/AppContext";
 import { Input, Textarea, useConst, VStack } from "@chakra-ui/react";
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
+import appToaster from "../ui/appToaster";
 
 interface UpdateUserFormProps {
     formId: string;
@@ -36,9 +37,11 @@ const UpdateUserForm = ({ formId, userId }: UpdateUserFormProps) => {
         try {
             await updateUser(userId, payload);
             await refreshUser();
+            appToaster.success("Updated profile successfully.");
             navigate(0);
         } catch (err) {
             console.error(err);
+            appToaster.error("Problem when updating profile.");
         }
     };
     return (
