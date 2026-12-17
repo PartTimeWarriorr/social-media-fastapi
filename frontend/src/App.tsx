@@ -5,7 +5,7 @@ import router from "@/router/router";
 import AppContext from "./AppContext";
 import getMe from "./auth/getMe";
 import type { UserSchema } from "./types/UserSchemas";
-import Toaster from "./components/ui/Toaster";
+import Toaster from "./components/ui/toaster.tsx";
 
 function App() {
     const [user, setUser] = useState<UserSchema | null>(null);

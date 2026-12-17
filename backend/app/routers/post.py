@@ -21,6 +21,7 @@ from ..image_utils import ImageType, process_image
 from ..models.comment import Comment
 from ..models.post import Post
 from ..pagination import PaginationParams
+from ..queries import get_posts
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.post import PostCreate, PostResponse, PostUpdate
 from ..schemas.user import UserPrivate
@@ -57,15 +58,11 @@ async def get_post_by_id(
 async def get_public_posts(
     pagination_params: PaginationParams, db: AsyncDatabaseDependency
 ):
-    result = await db.execute(
-        select(Post)
-        .where(Post.visibility == Visibility.PUBLIC)
-        .options(selectinload(Post.creator))
-        .offset((pagination_params.page - 1) * pagination_params.limit)
-        .limit(pagination_params.limit)
+    posts = await get_posts(
+        db=db,
+        pagination_params=pagination_params,
+        visibility=Visibility.PUBLIC,
     )
-    posts = result.scalars().all()
-
     return posts
 
 

@@ -35,7 +35,7 @@ export const getComments = (
     return apiRequest<CommentSchema[]>(
         `/${entityType}/${id}/comments?page=${page}&limit=${limit}`,
         {
-            requireAuth: false,
+            requireAuth: true,
         },
     );
 };

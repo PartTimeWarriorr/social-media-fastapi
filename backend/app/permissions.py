@@ -127,7 +127,7 @@ async def can_view_resource(
     if user is not None and user.is_admin:
         return
 
-    if resource.visibility.value == "private":
+    if resource.visibility == "private":
         if resource.group_id is None:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,

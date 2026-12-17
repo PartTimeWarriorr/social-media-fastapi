@@ -1,4 +1,6 @@
-from app.models import Group, GroupMember, User
+from app.models import Group, GroupMember, Post, Survey, User
+from app.pagination import PaginationParams
+from app.types.visibility import Visibility
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -50,3 +52,57 @@ async def get_group_detailed_by_id(group_id: int, db: AsyncSession) -> Group:
 async def get_user_by_id(user_id: int, db: AsyncSession) -> User:
     result = await db.execute(select(User).where(User.id == user_id))
     return result.scalars().first()
+
+
+async def get_posts(
+    db: AsyncSession,
+    visibility: Visibility,
+    pagination_params: PaginationParams,
+    user_id: int | None = None,
+    group_id: int | None = None,
+) -> list[Post]:
+    query = select(Post).where(Post.visibility == visibility)
+
+    if user_id is not None:
+        query = query.where(Post.creator_id == user_id)
+
+    if group_id is not None:
+        query = query.where(Post.group_id == group_id)
+
+    query = (
+        query.offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
+        .options(selectinload(Post.creator))
+    )
+
+    query = query.order_by(Post.created_at.desc())
+
+    result = await db.execute(query)
+    return result.scalars().all()
+
+
+async def get_surveys(
+    db: AsyncSession,
+    pagination_params: PaginationParams,
+    visibility: Visibility,
+    user_id: int | None = None,
+    group_id: int | None = None,
+) -> list[Survey]:
+    query = select(Survey).where(Survey.visibility == visibility)
+
+    if user_id is not None:
+        query = query.where(Survey.creator_id == user_id)
+
+    if group_id is not None:
+        query = query.where(Survey.group_id == group_id)
+
+    query = (
+        query.offset((pagination_params.page - 1) * pagination_params.limit)
+        .limit(pagination_params.limit)
+        .options(selectinload(Survey.creator), selectinload(Survey.options))
+    )
+
+    query = query.order_by(Survey.created_at.desc())
+
+    result = await db.execute(query)
+    return result.scalars().all()

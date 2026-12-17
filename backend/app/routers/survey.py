@@ -19,6 +19,7 @@ from ..permissions import (
     can_manage_resource,
     can_view_resource,
 )
+from ..queries import get_surveys
 from ..schemas.comment import CommentCreate, CommentResponse
 from ..schemas.survey import (
     SurveyCreate,
@@ -64,14 +65,11 @@ async def get_survey_by_id(
 async def get_public_surveys(
     pagination_params: PaginationParams, db: AsyncDatabaseDependency
 ):
-    result = await db.execute(
-        select(Survey)
-        .where(Survey.visibility == Visibility.PUBLIC)
-        .options(selectinload(Survey.creator), selectinload(Survey.options))
-        .offset((pagination_params.page - 1) * pagination_params.limit)
-        .limit(pagination_params.limit)
+    surveys = await get_surveys(
+        db=db,
+        pagination_params=pagination_params,
+        visibility=Visibility.PUBLIC,
     )
-    surveys = result.scalars().all()
 
     return surveys
 

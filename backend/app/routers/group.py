@@ -13,6 +13,8 @@ from app.queries import (
     get_group_by_id,
     get_group_detailed_by_id,
     get_group_membership,
+    get_posts,
+    get_surveys,
     get_user_by_id,
 )
 from app.schemas.group import (
@@ -103,14 +105,12 @@ async def get_group_posts(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
 
-    result = await db.execute(
-        select(Post)
-        .where(Post.group_id == group_id, Post.visibility == Visibility.PRIVATE)
-        .offset((pagination_params.page - 1) * pagination_params.limit)
-        .limit(pagination_params.limit)
-        .options(selectinload(Post.creator))
+    posts = await get_posts(
+        db=db,
+        pagination_params=pagination_params,
+        visibility=Visibility.PRIVATE,
+        group_id=group_id,
     )
-    posts = result.scalars().all()
 
     return posts
 
@@ -142,14 +142,12 @@ async def get_group_surveys(
             status_code=status.HTTP_401_UNAUTHORIZED,
         )
 
-    result = await db.execute(
-        select(Survey)
-        .where(Survey.group_id == group_id, Survey.visibility == Visibility.PRIVATE)
-        .offset((pagination_params.page - 1) * pagination_params.limit)
-        .limit(pagination_params.limit)
-        .options(selectinload(Survey.creator), selectinload(Survey.options))
+    surveys = await get_surveys(
+        db=db,
+        pagination_params=pagination_params,
+        visibility=Visibility.PRIVATE,
+        group_id=group_id,
     )
-    surveys = result.scalars().all()
 
     return surveys
 

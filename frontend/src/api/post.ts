@@ -9,7 +9,7 @@ export const getPostPictureUrl = (id: number) => {
 
 export const getPostById = (id: number) => {
     return apiRequest<PostSchema>(`/post/${id}`, {
-        requireAuth: false,
+        requireAuth: true,
     });
 };
 

@@ -4,6 +4,7 @@ from typing import Annotated
 from app.filtering import FilteringParams
 from app.models import GroupMember
 from app.pagination import PaginationParams
+from app.queries import get_posts, get_surveys
 from app.schemas.group import GroupMembershipResponse
 from fastapi import Depends, HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
@@ -138,14 +139,12 @@ async def get_user_public_posts(
             detail=f"No user with id {user_id} found.",
         )
 
-    result = await db.execute(
-        select(Post)
-        .where(Post.creator_id == user_id, Post.visibility == Visibility.PUBLIC)
-        .offset((pagination_params.page - 1) * pagination_params.limit)
-        .limit(pagination_params.limit)
-        .options(selectinload(Post.creator))
+    posts = await get_posts(
+        db=db,
+        pagination_params=pagination_params,
+        visibility=Visibility.PUBLIC,
+        user_id=user_id,
     )
-    posts = result.scalars().all()
 
     return posts
 
@@ -162,14 +161,12 @@ async def get_user_public_surveys(
             detail=f"No user with id {user_id} found.",
         )
 
-    result = await db.execute(
-        select(Survey)
-        .where(Survey.creator_id == user_id, Survey.visibility == Visibility.PUBLIC)
-        .offset((pagination_params.page - 1) * pagination_params.limit)
-        .limit(pagination_params.limit)
-        .options(selectinload(Survey.creator), selectinload(Survey.options))
+    surveys = await get_surveys(
+        db=db,
+        pagination_params=pagination_params,
+        visibility=Visibility.PUBLIC,
+        user_id=user_id,
     )
-    surveys = result.scalars().all()
 
     return surveys
 
