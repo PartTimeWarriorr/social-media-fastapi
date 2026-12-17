@@ -188,10 +188,11 @@ async def create_users() -> list[UserInfo]:
 
 async def create_public_posts(
     user_ids: list[int], amount: int = 30, posts_with_images: int = 5
-):
+) -> int:
     async with AsyncSessionLocal() as db:
         try:
             image_post_indices = set(random.sample(range(amount), k=posts_with_images))
+            posts: list[Post] = []
             for i in range(amount):
                 uid = random.choice(user_ids)
                 title = get_random_title()
@@ -210,15 +211,20 @@ async def create_public_posts(
                     creator_id=uid,
                     image_file=filename,
                 )
-                db.add(post)
+                posts.append(post)
+                # db.add(post)
 
-                await db.flush()
+                # await db.flush()
+            db.add_all(posts)
             await db.commit()
+            return [p.id for p in posts]
         except Exception:
             await db.rollback()
 
 
-async def create_private_posts(group_members: list[GroupMember], amount: int = 10):
+async def create_private_posts(
+    group_members: list[GroupMember], amount: int = 10
+) -> int:
     async with AsyncSessionLocal() as db:
         try:
             posts: list[Post] = []
@@ -238,6 +244,7 @@ async def create_private_posts(group_members: list[GroupMember], amount: int = 1
 
             db.add_all(posts)
             await db.commit()
+            return [p.id for p in posts]
         except Exception:
             await db.rollback()
 
@@ -421,7 +428,7 @@ async def seed():
         # Users
         await create_admin()
         users = await create_users()
-        user_ids = [u.id for u in users]
+        user_ids = [u.get("id") for u in users]
 
         # Some public content
         public_post_ids = await create_public_posts(user_ids)
@@ -438,7 +445,7 @@ async def seed():
         await create_comments(user_ids, post_ids, survey_ids)
 
         # Some survey votes
-        await create_survey_votes()
+        await create_survey_votes(user_ids, survey_ids)
     except Exception as e:
         print(e)
 

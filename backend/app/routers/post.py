@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Annotated
 
@@ -140,6 +141,7 @@ async def update_post(
     update_data = post_dict.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(existing_post, field, value)
+    existing_post.edited_at = datetime.now(UTC)
 
     await db.commit()
     await db.refresh(existing_post, attribute_names=["creator"])

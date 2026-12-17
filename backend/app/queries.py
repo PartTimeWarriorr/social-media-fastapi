@@ -75,7 +75,10 @@ async def get_posts(
         .options(selectinload(Post.creator))
     )
 
-    query = query.order_by(Post.created_at.desc())
+    query = query.order_by(
+        Post.edited_at.desc().nulls_last(),
+        Post.created_at.desc(),
+    )
 
     result = await db.execute(query)
     return result.scalars().all()
@@ -102,7 +105,10 @@ async def get_surveys(
         .options(selectinload(Survey.creator), selectinload(Survey.options))
     )
 
-    query = query.order_by(Survey.created_at.desc())
+    query = query.order_by(
+        Survey.edited_at.desc().nulls_last(),
+        Survey.created_at.desc(),
+    )
 
     result = await db.execute(query)
     return result.scalars().all()

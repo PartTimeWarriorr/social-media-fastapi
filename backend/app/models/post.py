@@ -32,6 +32,7 @@ class Post(Base):
         DateTime(timezone=True),
         default=lambda: datetime.now(UTC),
     )
+    edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
     visibility: Mapped[Visibility] = mapped_column(
         SqlEnum(Visibility, values_callable=lambda t: [str(item.value) for item in t]),
@@ -49,10 +50,6 @@ class Post(Base):
         back_populates="post", cascade="all, delete", passive_deletes=True, lazy="raise"
     )
 
-    @property
-    def image_path(self) -> str:
-        return f"media/post_images/{self.image_file}"
-
     __table_args__ = (
         CheckConstraint(
             "(group_id IS NOT NULL AND visibility = 'private') OR"
@@ -60,3 +57,11 @@ class Post(Base):
             name="check_private_post_has_group_id",
         ),
     )
+
+    @property
+    def image_path(self) -> str:
+        return f"media/post_images/{self.image_file}"
+
+    @property
+    def edited(self) -> bool:
+        return self.edited_at is not None

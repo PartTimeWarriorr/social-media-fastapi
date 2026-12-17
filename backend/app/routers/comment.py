@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from app.permissions import can_manage_resource
@@ -15,7 +16,7 @@ comment_router = APIRouter(prefix="/comment", tags=["comment"])
 
 
 @comment_router.patch("/{comment_id}", response_model=CommentResponse)
-async def edit_comment(
+async def update_comment(
     comment_id: int,
     comment_dict: CommentUpdate,
     current_user: Annotated[UserPrivate, Depends(get_current_user)],
@@ -41,6 +42,7 @@ async def edit_comment(
     )
 
     comment.content = comment_dict.content
+    comment.edited_at = datetime.now(UTC)
 
     await db.commit()
     await db.refresh(comment, attribute_names=["creator"])

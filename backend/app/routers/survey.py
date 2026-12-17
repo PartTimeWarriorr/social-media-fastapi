@@ -128,8 +128,6 @@ async def update_survey(
     update_data = survey_dict.model_dump(exclude_unset=True)
     for field, value in update_data.items():
         setattr(existing_survey, field, value)
-
-    existing_survey.edited = True
     existing_survey.edited_at = datetime.now(UTC)
 
     await db.commit()

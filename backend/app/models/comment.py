@@ -36,7 +36,6 @@ class Comment(Base):
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
     edited_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
-    edited: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     creator: Mapped[User] = relationship(back_populates="comments")
     post: Mapped[Post | None] = relationship(back_populates="comments")
@@ -49,3 +48,7 @@ class Comment(Base):
             name="check_comment_has_one_parent_entity",
         ),
     )
+
+    @property
+    def edited(self) -> bool:
+        return self.edited_at is not None
