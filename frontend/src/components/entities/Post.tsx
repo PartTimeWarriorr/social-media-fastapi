@@ -31,6 +31,10 @@ const Post = ({ post, details }: PostProps) => {
     const isCreator = user?.id === post.creator_id;
     const hasImage = Boolean(post.image_file);
 
+    // const currDate = new Date().getTime();
+    const createdDate = new Date(post.created_at);
+    const editedDate = post.edited_at ? new Date(post.edited_at) : null;
+
     const navigate = useNavigate();
 
     const handleClickPost = () => {
@@ -94,6 +98,7 @@ const Post = ({ post, details }: PostProps) => {
                         </Avatar.Root>
                         <Text fontWeight="semibold">{post.creator.name}</Text>
                     </HStack>
+                    {!details && <Text>{createdDate.toLocaleString("en-GB")}</Text>}
                     {details && isCreator && (
                         <HStack m="auto" gap="3">
                             <Button onClick={handleDelete}>Delete</Button>
@@ -137,6 +142,16 @@ const Post = ({ post, details }: PostProps) => {
                                 src={getPostPictureUrl(Number(post.id))}
                             />
                         </Center>
+                    )}
+                    {details && (
+                        <HStack>
+                            <Text>{createdDate.toLocaleString("en-GB")}</Text>
+                            {editedDate && (
+                                <Text fontStyle={"italic"}>
+                                    Edited at: {editedDate.toLocaleString("en-GB")}
+                                </Text>
+                            )}
+                        </HStack>
                     )}
                 </Card.Body>
             </Card.Root>

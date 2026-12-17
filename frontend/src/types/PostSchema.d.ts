@@ -7,6 +7,7 @@ type PostSchema = {
     creator_id: number;
     creator: UserSchema;
     created_at: string;
+    edited_at: string?;
     image_file: string;
 };
 

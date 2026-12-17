@@ -16,6 +16,8 @@ const Comment = ({ comment, onCommentUpdated, onCommentDeleted }: CommentProps) 
     const [editing, setEditing] = useState(false);
     const { user } = useContext(AppContext)!;
     const isCreator = user?.id === comment.creator_id;
+    const createdDate = new Date(comment.created_at);
+    const editedDate = comment.edited_at ? new Date(comment.edited_at) : null;
 
     const handleEdit = () => {
         setContent(comment.content);
@@ -64,6 +66,13 @@ const Comment = ({ comment, onCommentUpdated, onCommentDeleted }: CommentProps) 
                             <Avatar.Fallback />
                         </Avatar.Root>
                         <Text fontWeight="semibold">{comment.creator.name}</Text>
+
+                        <Text>{createdDate.toLocaleString("en-GB")}</Text>
+                        {editedDate && (
+                            <Text fontStyle={"italic"}>
+                                Edited at: {editedDate.toLocaleString("en-GB")}
+                            </Text>
+                        )}
                     </HStack>
                     {isCreator && (
                         <HStack m="auto" gap="3">

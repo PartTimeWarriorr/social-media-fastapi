@@ -11,4 +11,6 @@ export type CommentSchema = {
     post_id?: number;
     survey_id?: number;
     content: string;
+    created_at: string;
+    edited_at: string?;
 };

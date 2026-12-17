@@ -26,6 +26,10 @@ const Survey = ({ survey, details }: SurveyProps) => {
     const [ownVote, setOwnVote] = useState<SurveyOption | null>(null);
     const [results, setResults] = useState<SurveyResultsSchema | null>(null);
     const [refreshKey, setRefreshKey] = useState(0);
+
+    const createdDate = new Date(survey.created_at);
+    const editedDate = survey.edited_at ? new Date(survey.edited_at) : null;
+
     useEffect(() => {
         const loadSurvey = async () => {
             try {
@@ -117,6 +121,7 @@ const Survey = ({ survey, details }: SurveyProps) => {
                         </Avatar.Root>
                         <Text fontWeight="semibold">{survey.creator.name}</Text>
                     </HStack>
+                    {!details && <Text>{createdDate.toLocaleString("en-GB")}</Text>}
                     {details && isCreator && (
                         <HStack m="auto" gap="3">
                             <Button onClick={handleDelete}>Delete</Button>
@@ -165,6 +170,16 @@ const Survey = ({ survey, details }: SurveyProps) => {
                         <SurveyResults results={results} />
                     ) : (
                         <Text>Error loading results</Text>
+                    )}
+                    {details && (
+                        <HStack>
+                            <Text>{createdDate.toLocaleString("en-GB")}</Text>
+                            {editedDate && (
+                                <Text fontStyle={"italic"}>
+                                    Edited at: {editedDate.toLocaleString("en-GB")}
+                                </Text>
+                            )}
+                        </HStack>
                     )}
                 </Card.Body>
             </Card.Root>

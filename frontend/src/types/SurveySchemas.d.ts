@@ -7,6 +7,7 @@ export type SurveySchema = {
     creator_id: number;
     creator: UserSchema;
     created_at: string;
+    edited_at: string?;
     options: Array<SurveyOption>;
 };
 
