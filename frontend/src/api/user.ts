@@ -1,4 +1,4 @@
-import type { UserSchema, UserUpdateSchema } from "@/types/UserSchemas";
+import type { UserStatsSchema, UserSchema, UserUpdateSchema } from "@/types/UserSchemas";
 import { API_URL, apiRequest } from "./requests";
 import type PostSchema from "@/types/PostSchema";
 import type { SurveySchema } from "@/types/SurveySchemas";
@@ -57,6 +57,12 @@ export const getUserPosts = (id: number, page: number = 1, limit: number = 20) =
 
 export const getUserSurveys = (id: number, page: number = 1, limit: number = 20) => {
     return apiRequest<SurveySchema[]>(`/user/${id}/surveys?page=${page}&limit=${limit}`, {
+        requireAuth: false,
+    });
+};
+
+export const getUserStats = (id: number) => {
+    return apiRequest<UserStatsSchema>(`/user/${id}/stats`, {
         requireAuth: false,
     });
 };

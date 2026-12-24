@@ -35,3 +35,10 @@ class UserPrivate(UserPublic):
 
 class UserPublicMember(UserPublic):
     role: Role
+
+class UserActivityStats(BaseModel):
+    posts_created: int
+    surveys_created: int
+    comments_created: int
+    survey_responses: int
+

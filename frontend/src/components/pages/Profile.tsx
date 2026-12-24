@@ -1,13 +1,14 @@
 import { useParams } from "react-router";
 import useFetch from "@/hooks/useFetch";
-import { Avatar, Card, Text, Box } from "@chakra-ui/react";
-import type { UserSchema } from "@/types/UserSchemas";
+import { Avatar, Card, Text, Box, Collapsible } from "@chakra-ui/react";
+import type { UserSchema, UserStatsSchema } from "@/types/UserSchemas";
 import type ProfileParams from "@/types/ProfileParams";
 import Feed from "./Feed";
-import { useCallback, useContext } from "react";
+import { useCallback, useContext, useEffect, useState } from "react";
 import AppContext from "@/AppContext";
 import UpdateUserButton from "../buttons/UpdateUserButton";
-import { getUserById, getUserPictureUrl } from "@/api/user";
+import { getUserById, getUserPictureUrl, getUserStats } from "@/api/user";
+import { LuChevronRight } from "react-icons/lu";
 
 const Profile = () => {
     const params = useParams<ProfileParams>();
@@ -15,6 +16,26 @@ const Profile = () => {
     const isOwner = Number(user?.id) === Number(params.id);
     const initRequest = useCallback(() => getUserById(Number(params.id)), [params]);
     const { data: userData, error, loading } = useFetch<UserSchema>(initRequest);
+
+    const [stats, setStats] = useState<UserStatsSchema | null>(null);
+    const formatStats = useCallback((stats: UserStatsSchema) => {
+        return `Published posts: ${stats.posts_created}
+        Published surveys: ${stats.surveys_created}
+        Published comments: ${stats.comments_created}
+        Surveys responded: ${stats.survey_responses}`;
+    }, []);
+
+    useEffect(() => {
+        const fetchFunction = async () => {
+            try {
+                const data = await getUserStats(Number(params.id));
+                setStats(data);
+            } catch (err) {
+                console.error(err);
+            }
+        };
+        fetchFunction();
+    });
 
     if (loading) return <p>Loading user profile...</p>;
     if (error) return <p>Error loading user.</p>;
@@ -50,6 +71,26 @@ const Profile = () => {
                 </Card.Header>
                 <Card.Body>
                     <Text fontSize="l">{userData.biography}</Text>
+                    <Collapsible.Root>
+                        <Collapsible.Trigger
+                            paddingY="3"
+                            display="flex"
+                            gap="2"
+                            alignItems="center"
+                            _hover={{ cursor: "pointer" }}
+                        >
+                            <Collapsible.Indicator
+                                transition="transform 0.2s"
+                                _open={{ transform: "rotate(90deg)" }}
+                            >
+                                <LuChevronRight />
+                            </Collapsible.Indicator>
+                            <Text fontVariant={""}>Show user stats</Text>
+                        </Collapsible.Trigger>
+                        <Collapsible.Content>
+                            {stats && <Text whiteSpace={"pre-line"}>{formatStats(stats)}</Text>}
+                        </Collapsible.Content>
+                    </Collapsible.Root>
                 </Card.Body>
             </Card.Root>
             <Feed {...{ feedtype: "PUBLIC_USER", userId: params.id! }}></Feed>

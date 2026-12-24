@@ -2,7 +2,7 @@ from pathlib import Path
 from typing import Annotated
 
 from app.filtering import FilteringParams
-from app.models import GroupMember
+from app.models import Comment, GroupMember, Post, Survey, user_survey_option
 from app.pagination import PaginationParams
 from app.queries import get_posts, get_surveys
 from app.schemas.group import GroupMembershipResponse
@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse
 from fastapi.routing import APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 from PIL import UnidentifiedImageError
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import selectinload
 from starlette.concurrency import run_in_threadpool
 
@@ -25,13 +25,17 @@ from ..auth import (
 )
 from ..db import AsyncDatabaseDependency
 from ..image_utils import ImageType, delete_image, process_image
-from ..models.post import Post
-from ..models.survey import Survey
 from ..models.user import User
 from ..permissions import has_edit_permission
 from ..schemas.post import PostResponse
 from ..schemas.survey import SurveyResponse
-from ..schemas.user import UserCreate, UserPrivate, UserPublic, UserUpdate
+from ..schemas.user import (
+    UserActivityStats,
+    UserCreate,
+    UserPrivate,
+    UserPublic,
+    UserUpdate,
+)
 from ..types import Visibility
 
 user_router = APIRouter(
@@ -354,3 +358,41 @@ async def get_users(
     users = result.scalars().all()
 
     return users
+
+
+@user_router.get("/{user_id}/stats", response_model=UserActivityStats)
+async def get_user_activity(user_id: int, db: AsyncDatabaseDependency):
+    result = await db.execute(select(User).where(User.id == user_id))
+    user = result.scalars().first()
+
+    if user is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"No user with id {user_id} found.",
+        )
+
+    query = select(
+        select(func.count())
+        .select_from(Post)
+        .where(Post.creator_id == user.id)
+        .scalar_subquery()
+        .label("posts_created"),
+        select(func.count())
+        .select_from(Survey)
+        .where(Survey.creator_id == user.id)
+        .scalar_subquery()
+        .label("surveys_created"),
+        select(func.count())
+        .select_from(Comment)
+        .where(Comment.creator_id == user.id)
+        .scalar_subquery()
+        .label("comments_created"),
+        select(func.count())
+        .select_from(user_survey_option)
+        .where(user_survey_option.c.user_id == user.id)
+        .scalar_subquery()
+        .label("survey_responses"),
+    )
+    result = await db.execute(query)
+    stats = result.mappings().first()
+    return stats
