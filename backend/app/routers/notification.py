@@ -1,0 +1,34 @@
+from typing import Annotated
+
+from app.auth import get_current_user
+from app.db import AsyncDatabaseDependency
+from app.models import Notification, User
+from app.schemas.notification import NotificationResponse
+from app.schemas.user import UserPrivate
+from fastapi import APIRouter, Depends
+from sqlalchemy import select
+
+notification_router = APIRouter(prefix="/notification", tags=["notification"])
+
+
+@notification_router.get("/", response_model=list[NotificationResponse])
+async def get_notifications(
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    result = await db.execute(
+        select(
+            Notification,
+            User.name.label("sender_name"),
+        )
+        .outerjoin(User, User.id == Notification.sender_id)
+        .where(Notification.recipient_id == current_user.id),
+    )
+
+    notifications = [
+        NotificationResponse.model_validate(
+            {**notification.__dict__, "sender_name": sender_name}
+        )
+        for notification, sender_name in result.all()
+    ]
+    return notifications

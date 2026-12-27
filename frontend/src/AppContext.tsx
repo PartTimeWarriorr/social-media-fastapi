@@ -1,4 +1,4 @@
-import { createContext } from "react";
+import { createContext, type RefObject } from "react";
 import type { UserSchema } from "./types/UserSchemas";
 
 interface AppContextType {
@@ -6,6 +6,7 @@ interface AppContextType {
     setUser: (user: UserSchema | null) => void;
     refreshUser: () => Promise<void>;
     logout: () => void;
+    socket: RefObject<WebSocket | null>;
 }
 const AppContext = createContext<AppContextType | undefined>(undefined);
 

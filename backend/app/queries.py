@@ -1,4 +1,4 @@
-from app.models import Group, GroupMember, Post, Survey, User
+from app.models import Group, GroupMember, Notification, Post, Survey, User
 from app.pagination import PaginationParams
 from app.types.visibility import Visibility
 from sqlalchemy import select
@@ -112,3 +112,13 @@ async def get_surveys(
 
     result = await db.execute(query)
     return result.scalars().all()
+
+
+async def insert_notification(
+    db: AsyncSession, recipient_id: int, sender_id: int | None, content: str
+):
+    new_notification = Notification(
+        recipient_id=recipient_id, sender_id=sender_id, content=content, seen=False
+    )
+    db.add(new_notification)
+    await db.commit()

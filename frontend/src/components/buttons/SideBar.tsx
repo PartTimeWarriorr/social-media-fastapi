@@ -1,6 +1,6 @@
 import AppContext from "@/AppContext";
 import { Avatar, Box, Button, HStack, Text, VStack } from "@chakra-ui/react";
-import { useContext } from "react";
+import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
@@ -8,10 +8,17 @@ import CreateGroupButton from "./CreateGroupButton";
 import { getUserPictureUrl } from "@/api/user";
 import RoutingLink from "./RoutingLink";
 import { IoHomeSharp } from "react-icons/io5";
+import { IoMdNotifications } from "react-icons/io";
 import { MdGroup } from "react-icons/md";
 
 const SideBar = () => {
-    const { user, logout } = useContext(AppContext)!;
+    const { user, logout, socket } = useContext(AppContext)!;
+    const [hasNotif, setHasNotif] = useState(false);
+    if (socket.current) {
+        socket.current.addEventListener("message", () => {
+            setHasNotif(true);
+        })
+    }
     const navigate = useNavigate();
     return (
         <Box left="0" top="0" position="fixed" h="100%" w="280px" zIndex={1000} bgColor={"white"}>
@@ -42,7 +49,15 @@ const SideBar = () => {
                 )}
                 <SideBarNavButton icon={<IoHomeSharp />} text={"Home"} to={"/"} />
                 {user !== null && (
-                    <SideBarNavButton icon={<MdGroup />} text={"My Groups"} to={"/my-groups"} />
+                    <>
+                        <SideBarNavButton icon={<MdGroup />} text={"My Groups"} to={"/my-groups"} />
+                        <SideBarNavButton
+                            icon={<IoMdNotifications />}
+                            text={"Notifications"}
+                            to={"/"}
+                            color={hasNotif ? "green" : undefined}
+                        />
+                    </>
                 )}
                 {user !== null && (
                     <>
@@ -67,14 +82,16 @@ interface SideBarNavButtonProps {
     icon: React.ReactNode;
     text: string;
     to: string;
+    color?: string;
 }
-const SideBarNavButton = ({ icon, text, to }: SideBarNavButtonProps) => {
+const SideBarNavButton = ({ icon, text, to, color}: SideBarNavButtonProps) => {
     return (
         <RoutingLink
             trigger={
                 <HStack
                     w={"100%"}
                     fontSize={"1.5rem"}
+                    color={color}
                     _hover={{ color: "green.focusRing" }}
                     transition={"all ease-in-out 0.2s"}
                 >

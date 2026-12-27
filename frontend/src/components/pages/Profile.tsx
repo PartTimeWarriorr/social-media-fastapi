@@ -35,7 +35,7 @@ const Profile = () => {
             }
         };
         fetchFunction();
-    });
+    }, [params.id]);
 
     if (loading) return <p>Loading user profile...</p>;
     if (error) return <p>Error loading user.</p>;
