@@ -14,11 +14,11 @@ import { MdGroup } from "react-icons/md";
 const SideBar = () => {
     const { user, logout, socket } = useContext(AppContext)!;
     const [hasNotif, setHasNotif] = useState(false);
-    if (socket.current) {
-        socket.current.addEventListener("message", () => {
-            setHasNotif(true);
-        })
-    }
+    // if (socket.current) {
+    //     socket.current.addEventListener("message", () => {
+    //         setHasNotif(true);
+    //     })
+    // }
     const navigate = useNavigate();
     return (
         <Box left="0" top="0" position="fixed" h="100%" w="280px" zIndex={1000} bgColor={"white"}>

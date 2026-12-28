@@ -26,7 +26,7 @@ async def lifespan(_app: FastAPI):
     # await create_admin()
     # await create_data()
     # await create_admin()
-    await create_users()
+    # await create_users()
     # await create_posts()
 
     yield

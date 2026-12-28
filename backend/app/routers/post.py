@@ -8,6 +8,7 @@ from app.permissions import (
     can_manage_resource,
     can_view_resource,
 )
+from app.queries import create_notification
 from app.types import Visibility
 from fastapi import APIRouter, Depends, File, HTTPException, Response, status
 from fastapi.responses import FileResponse
@@ -226,5 +227,5 @@ async def comment_on_post(
     db.add(new_comment)
     await db.commit()
     await db.refresh(new_comment, attribute_names=["creator"])
-
+    await create_notification(db, post.creator_id, current_user.id, "new_comment")
     return new_comment

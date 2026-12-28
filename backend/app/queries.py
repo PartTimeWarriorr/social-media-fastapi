@@ -1,3 +1,4 @@
+from app.connection_manager import manager
 from app.models import Group, GroupMember, Notification, Post, Survey, User
 from app.pagination import PaginationParams
 from app.types.visibility import Visibility
@@ -116,9 +117,43 @@ async def get_surveys(
 
 async def insert_notification(
     db: AsyncSession, recipient_id: int, sender_id: int | None, content: str
-):
+) -> Notification:
     new_notification = Notification(
         recipient_id=recipient_id, sender_id=sender_id, content=content, seen=False
     )
     db.add(new_notification)
     await db.commit()
+    return new_notification
+
+
+async def create_notification(
+    db: AsyncSession,
+    recipient_id: int,
+    sender_id: int | None,
+    content: str,
+) -> Notification:
+    notification = await insert_notification(db, recipient_id, sender_id, content)
+
+    await manager.send_message(
+        f"user {sender_id} has commented on your post: {content}", recipient_id
+    )
+    return notification
+
+
+async def has_unread_notifications(db: AsyncSession, recipient_id: int) -> bool:
+    query = select(Notification).where(
+        Notification.recipient_id == recipient_id, Notification.seen.is_(False)
+    )
+    result = await db.execute(query)
+    notifications = result.scalars().all()
+
+    return list(notifications) != []
+
+
+async def get_notifications(db: AsyncSession, recipient_id: int):
+    result = await db.execute(
+        select(Notification).where(Notification.recipient_id == recipient_id)
+    )
+    notifications = result.scalars().all()
+
+    return notifications

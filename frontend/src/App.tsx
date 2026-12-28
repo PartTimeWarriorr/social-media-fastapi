@@ -16,8 +16,9 @@ function App() {
             const userData = await getMe();
             setUser(userData);
             socket.current = new WebSocket(`ws://localhost:8000/ws/${userData?.id}/notifications`);
-            socket.current.onmessage = (m) => console.log(m);
-            console.log(socket.current);
+            socket.current.onmessage = (m) => {
+                console.log("WS: " + m.data);
+            };
         } catch (err) {
             console.error(err);
             setUser(null);
