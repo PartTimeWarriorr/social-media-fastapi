@@ -10,6 +10,7 @@ from app.models.user import User
 from app.pagination import PaginationParams
 from app.permissions import has_moderator_role, has_owner_role
 from app.queries import (
+    create_notification,
     get_group_by_id,
     get_group_detailed_by_id,
     get_group_membership,
@@ -27,7 +28,7 @@ from app.schemas.group import (
 from app.schemas.post import PostResponse
 from app.schemas.survey import SurveyResponse
 from app.schemas.user import UserPrivate, UserPublic, UserPublicMember
-from app.types import Role, Visibility
+from app.types import NotificationType, Role, Visibility
 from fastapi import APIRouter, Depends, File, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
@@ -307,7 +308,15 @@ async def add_member(
             status_code=status.HTTP_409_CONFLICT,
             detail="User is already a member of this group",
         )
-
+    await create_notification(
+        db,
+        recipient_id=user_id,
+        sender_id=current_user.id,
+        sender_name=current_user.name,
+        group_id=group_id,
+        group_name=group.name,
+        notification_type=NotificationType.ADDED_TO_GROUP,
+    )
     return new_membership
 
 

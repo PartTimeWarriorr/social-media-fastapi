@@ -2,7 +2,7 @@ from typing import Annotated
 
 from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
-from app.models import Notification, User
+from app.models import Group, Notification, User
 from app.pagination import PaginationParams
 from app.schemas.notification import NotificationResponse
 from app.schemas.user import UserPrivate
@@ -20,10 +20,10 @@ async def get_notifications(
 ):
     result = await db.execute(
         select(
-            Notification,
-            User.name.label("sender_name"),
+            Notification, User.name.label("sender_name"), Group.name.label("group_name")
         )
         .outerjoin(User, User.id == Notification.sender_id)
+        .outerjoin(Group, Group.id == Notification.group_id)
         .where(Notification.recipient_id == current_user.id)
         .offset((pagination_params.page - 1) * pagination_params.limit)
         .limit(pagination_params.limit),
@@ -34,12 +34,15 @@ async def get_notifications(
             {
                 **notification.__dict__,
                 "sender_name": sender_name,
+                "group_name": group_name,
                 "notification_type": notification.type,
                 "entity_id": notification.post_id
                 if notification.post_id is not None
-                else notification.survey_id,
+                else notification.survey_id
+                if notification.survey_id is not None
+                else notification.group_id
             }
         )
-        for notification, sender_name in result.all()
+        for notification, sender_name, group_name in result.all()
     ]
     return notifications

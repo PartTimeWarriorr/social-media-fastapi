@@ -13,4 +13,5 @@ class NotificationResponse(BaseModel):
     sender_id: int | None
     sender_name: str | None
     entity_id: int | None
+    group_name: str | None
     notification_type: NotificationType

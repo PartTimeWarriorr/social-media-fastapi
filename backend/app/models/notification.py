@@ -17,10 +17,13 @@ class Notification(Base):
     sender_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), nullable=True)
 
     post_id: Mapped[int | None] = mapped_column(
-        ForeignKey("post.id", ondelete="CASCADE"), nullable=True, index=True
+        ForeignKey("post.id", ondelete="CASCADE"), nullable=True
     )
     survey_id: Mapped[int | None] = mapped_column(
-        ForeignKey("survey.id", ondelete="CASCADE"), nullable=True, index=True
+        ForeignKey("survey.id", ondelete="CASCADE"), nullable=True
+    )
+    group_id: Mapped[int | None] = mapped_column(
+        ForeignKey("group.id", ondelete="CASCADE"), nullable=True
     )
     seen: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
