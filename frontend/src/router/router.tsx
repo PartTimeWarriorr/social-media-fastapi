@@ -10,13 +10,15 @@ import { Text } from "@chakra-ui/react";
 import MyGroups from "@/components/pages/MyGroups";
 import ProtectedRoute from "./ProtectedRoute";
 import AuthSessionHandler from "./AuthSessionHandler";
+import NotificationTab from "@/components/pages/NotificationTab";
 
 const routes = [
     {
+        path: "/",
         element: <AuthSessionHandler />,
         children: [
             {
-                path: "/",
+                index: true,
                 element: (
                     <>
                         <SideBar />
@@ -33,12 +35,31 @@ const routes = [
                 element: <Text>Register here.</Text>,
             },
             {
+                path: "notifications",
+                element: (
+                    <>
+                        <SideBar />
+                        <NotificationTab />
+                    </>
+                ),
+            },
+            {
                 path: "post/:id",
-                element: <PostDetails />,
+                element: (
+                    <>
+                        <SideBar />
+                        <PostDetails />,
+                    </>
+                ),
             },
             {
                 path: "survey/:id",
-                element: <SurveyDetails />,
+                element: (
+                    <>
+                        <SideBar />
+                        <SurveyDetails />,
+                    </>
+                ),
             },
             {
                 path: "users",

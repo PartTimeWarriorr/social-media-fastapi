@@ -54,7 +54,7 @@ const SideBar = () => {
                         <SideBarNavButton
                             icon={<IoMdNotifications />}
                             text={"Notifications"}
-                            to={"/"}
+                            to={"/notifications"}
                             color={hasNotif ? "green" : undefined}
                         />
                     </>
