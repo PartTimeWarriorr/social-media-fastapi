@@ -1,7 +1,9 @@
 from datetime import UTC, datetime
 
 from app.db import Base
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String
+from app.types import NotificationType
+from sqlalchemy import Boolean, DateTime, ForeignKey, Integer
+from sqlalchemy import Enum as SqlEnum
 from sqlalchemy.orm import Mapped, mapped_column
 
 
@@ -14,8 +16,19 @@ class Notification(Base):
     )
     sender_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), nullable=True)
 
-    content: Mapped[str] = mapped_column(String(250), nullable=False)
+    post_id: Mapped[int | None] = mapped_column(
+        ForeignKey("post.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    survey_id: Mapped[int | None] = mapped_column(
+        ForeignKey("survey.id", ondelete="CASCADE"), nullable=True, index=True
+    )
     seen: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
+    )
+    type: Mapped[NotificationType] = mapped_column(
+        SqlEnum(
+            NotificationType, values_callable=lambda t: [str(item.value) for item in t]
+        ),
+        nullable=False,
     )

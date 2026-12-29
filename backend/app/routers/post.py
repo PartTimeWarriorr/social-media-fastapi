@@ -9,7 +9,7 @@ from app.permissions import (
     can_view_resource,
 )
 from app.queries import create_notification
-from app.types import Visibility
+from app.types import NotificationType, Visibility
 from fastapi import APIRouter, Depends, File, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from PIL import UnidentifiedImageError
@@ -227,5 +227,12 @@ async def comment_on_post(
     db.add(new_comment)
     await db.commit()
     await db.refresh(new_comment, attribute_names=["creator"])
-    await create_notification(db, post.creator_id, current_user.id, "new_comment")
+    await create_notification(
+        db,
+        recipient_id=post.creator_id,
+        sender_id=current_user.id,
+        sender_name=current_user.name,
+        notification_type=NotificationType.POST_COMMENTED,
+        post_id=post_id,
+    )
     return new_comment

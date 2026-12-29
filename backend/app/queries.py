@@ -1,7 +1,8 @@
 from app.connection_manager import manager
 from app.models import Group, GroupMember, Notification, Post, Survey, User
 from app.pagination import PaginationParams
-from app.types.visibility import Visibility
+from app.schemas.notification import NotificationResponse
+from app.types import NotificationType, Visibility
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
@@ -116,10 +117,20 @@ async def get_surveys(
 
 
 async def insert_notification(
-    db: AsyncSession, recipient_id: int, sender_id: int | None, content: str
+    db: AsyncSession,
+    recipient_id: int,
+    notification_type: NotificationType,
+    sender_id: int | None = None,
+    post_id: int | None = None,
+    survey_id: int | None = None,
 ) -> Notification:
     new_notification = Notification(
-        recipient_id=recipient_id, sender_id=sender_id, content=content, seen=False
+        recipient_id=recipient_id,
+        sender_id=sender_id,
+        post_id=post_id,
+        survey_id=survey_id,
+        type=notification_type,
+        seen=False,
     )
     db.add(new_notification)
     await db.commit()
@@ -129,13 +140,37 @@ async def insert_notification(
 async def create_notification(
     db: AsyncSession,
     recipient_id: int,
-    sender_id: int | None,
-    content: str,
+    notification_type: NotificationType,
+    sender_id: int | None = None,
+    sender_name: str | None = None,
+    post_id: int | None = None,
+    survey_id: int | None = None,
 ) -> Notification:
-    notification = await insert_notification(db, recipient_id, sender_id, content)
+    notification = await insert_notification(
+        db,
+        recipient_id=recipient_id,
+        notification_type=notification_type,
+        sender_id=sender_id,
+        post_id=post_id,
+        survey_id=survey_id,
+    )
 
-    await manager.send_message(
-        f"user {sender_id} has commented on your post: {content}", recipient_id
+    # await manager.send_message(
+    #     f"user {sender_id} has commented on your post: {content}", recipient_id
+    # )
+    notification_data = {
+        **notification.__dict__,
+        "sender_name": sender_name,
+        "entity_id": post_id if post_id is not None else survey_id,
+        "notification_type": notification.type,
+    }
+    await manager.send_notification(
+        # NotificationResponse.model_validate(notification).model_copy(
+        #     update={
+        #     }
+        # ),
+        NotificationResponse.model_validate(notification_data),
+        recipient_id,
     )
     return notification
 

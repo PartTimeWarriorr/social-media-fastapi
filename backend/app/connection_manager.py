@@ -1,3 +1,4 @@
+from app.schemas.notification import NotificationResponse
 from fastapi import WebSocket
 
 
@@ -17,6 +18,10 @@ class ConnectionManager:
     async def send_message(self, message: str, id: int):
         websocket = self.active_connections.get(id)
         await websocket.send_text(message)
+
+    async def send_notification(self, notification: NotificationResponse, id: int):
+        websocket = self.active_connections.get(id)
+        await websocket.send_json(notification.model_dump(mode="json"))
 
 
 manager = ConnectionManager()

@@ -2,7 +2,8 @@ from datetime import UTC, datetime
 from typing import Annotated
 
 from app.pagination import PaginationParams
-from app.types import Visibility
+from app.queries import create_notification
+from app.types import NotificationType, Visibility
 from fastapi import APIRouter, Depends, status
 from fastapi.exceptions import HTTPException
 from sqlalchemy import and_, func, select
@@ -371,5 +372,12 @@ async def comment_on_survey(
     db.add(new_comment)
     await db.commit()
     await db.refresh(new_comment, attribute_names=["creator"])
-
+    await create_notification(
+        db,
+        recipient_id=survey.creator_id,
+        sender_id=current_user.id,
+        sender_name=current_user.name,
+        notification_type=NotificationType.SURVEY_COMMENTED,
+        survey_id=survey_id,
+    )
     return new_comment

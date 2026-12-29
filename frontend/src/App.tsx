@@ -6,6 +6,8 @@ import AppContext from "./AppContext";
 import getMe from "./auth/getMe";
 import type { UserSchema } from "./types/UserSchemas";
 import Toaster from "./components/ui/Toaster.tsx";
+import { formatNotification } from "./util/notificationFormat.ts";
+import type { NotificationSchema } from "./types/NotificationSchemas.ts";
 
 function App() {
     const [user, setUser] = useState<UserSchema | null>(null);
@@ -17,7 +19,10 @@ function App() {
             setUser(userData);
             socket.current = new WebSocket(`ws://localhost:8000/ws/${userData?.id}/notifications`);
             socket.current.onmessage = (m) => {
-                console.log("WS: " + m.data);
+                const data: NotificationSchema = JSON.parse(m.data);
+
+                console.log(data);
+                console.log(formatNotification(data));
             };
         } catch (err) {
             console.error(err);
