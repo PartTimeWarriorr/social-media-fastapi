@@ -1,6 +1,6 @@
 import AppContext from "@/AppContext";
 import { Avatar, Box, Button, HStack, Text, VStack } from "@chakra-ui/react";
-import { useContext, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
@@ -10,15 +10,26 @@ import RoutingLink from "./RoutingLink";
 import { IoHomeSharp } from "react-icons/io5";
 import { IoMdNotifications } from "react-icons/io";
 import { MdGroup } from "react-icons/md";
+import { hasUnseenNotifications } from "@/api/notifications";
 
 const SideBar = () => {
     const { user, logout, socket } = useContext(AppContext)!;
     const [hasNotif, setHasNotif] = useState(false);
-    // if (socket.current) {
-    //     socket.current.addEventListener("message", () => {
-    //         setHasNotif(true);
-    //     })
-    // }
+
+    if (socket.current) {
+        socket.current.addEventListener("message", () => {
+            setHasNotif(true);
+        });
+    }
+
+    useEffect(() => {
+        const fetchRequest = async () => {
+            const result = await hasUnseenNotifications();
+            if (result) setHasNotif(result);
+        };
+        fetchRequest();
+    }, []);
+
     const navigate = useNavigate();
     return (
         <Box left="0" top="0" position="fixed" h="100%" w="280px" zIndex={1000} bgColor={"white"}>
@@ -84,7 +95,7 @@ interface SideBarNavButtonProps {
     to: string;
     color?: string;
 }
-const SideBarNavButton = ({ icon, text, to, color}: SideBarNavButtonProps) => {
+const SideBarNavButton = ({ icon, text, to, color }: SideBarNavButtonProps) => {
     return (
         <RoutingLink
             trigger={

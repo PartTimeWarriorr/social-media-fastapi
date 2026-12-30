@@ -4,6 +4,7 @@ from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
 from app.models import Group, Notification, User
 from app.pagination import PaginationParams
+from app.queries import has_unread_notifications
 from app.schemas.notification import NotificationResponse
 from app.schemas.user import UserPrivate
 from fastapi import APIRouter, Depends
@@ -40,9 +41,18 @@ async def get_notifications(
                 if notification.post_id is not None
                 else notification.survey_id
                 if notification.survey_id is not None
-                else notification.group_id
+                else notification.group_id,
             }
         )
         for notification, sender_name, group_name in result.all()
     ]
     return notifications
+
+
+@notification_router.get("/has-unread")
+async def has_unread(
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+):
+    result = await has_unread_notifications(db, current_user.id)
+    return result

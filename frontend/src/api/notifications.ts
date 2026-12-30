@@ -6,3 +6,9 @@ export const getNotifications = (page: number = 1, limit: number = 20) => {
         requireAuth: true,
     });
 };
+
+export const hasUnseenNotifications = () => {
+    return apiRequest<boolean>(`/notification/has-unread`, {
+        requireAuth: true,
+    });
+};

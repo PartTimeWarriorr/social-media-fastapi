@@ -7,7 +7,6 @@ interface NotificationProps {
     notification: NotificationSchema;
 }
 const Notification = ({ notification }: NotificationProps) => {
-    console.log(notification);
     const sender = (
         <ChakraLink color="green" asChild>
             <ReactLink to={`/user/${notification.sender_id}`}>{notification.sender_name}</ReactLink>
