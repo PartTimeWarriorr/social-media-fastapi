@@ -1,13 +1,14 @@
 from pathlib import Path
 from typing import Annotated
 
+from app.config import settings
 from app.filtering import FilteringParams
 from app.models import Comment, GroupMember, Post, Survey, user_survey_option
 from app.pagination import PaginationParams
 from app.queries import get_posts, get_surveys
 from app.schemas.group import GroupMembershipResponse
 from fastapi import Depends, HTTPException, Response, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.routing import APIRouter
 from fastapi.security import OAuth2PasswordRequestForm
 from PIL import UnidentifiedImageError
@@ -293,9 +294,10 @@ async def register_user(
 
 @user_router.post("/login")
 async def login_for_token(
+    response: Response,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     db: AsyncDatabaseDependency,
-) -> Token:
+):
     user: User | None = await authenticate_user(
         form_data.username, form_data.password, db
     )
@@ -307,8 +309,24 @@ async def login_for_token(
         )
 
     access_token = create_access_token(data={"sub": str(user.id)})
+    response.set_cookie(
+        key="access_token",
+        value=access_token,
+        httponly=True,
+        secure=True,
+        max_age=settings.token_expires_default_minutes * 60,
+    )
 
-    return Token(access_token=access_token, token_type="bearer")
+    return {"message": "Logged in successfully."}
+
+
+@user_router.post("/logout")
+async def logout(response: Response):
+    response.delete_cookie(
+        key="access_token",
+    )
+
+    return {"message": "Logged out successfully."}
 
 
 @user_router.get("/me/memberships", response_model=list[GroupMembershipResponse])

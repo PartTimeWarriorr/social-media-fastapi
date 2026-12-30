@@ -1,13 +1,11 @@
 import { StrictMode, useCallback, useEffect, useRef, useState } from "react";
 import { Provider } from "./components/ui/provider";
-import { RouterProvider } from "react-router";
+import { RouterProvider, useNavigate } from "react-router";
 import router from "@/router/router";
 import AppContext from "./AppContext";
 import getMe from "./auth/getMe";
 import type { UserSchema } from "./types/UserSchemas";
 import Toaster from "./components/ui/Toaster.tsx";
-import { formatNotification } from "./util/notificationFormat.ts";
-import type { NotificationSchema } from "./types/NotificationSchemas.ts";
 
 function App() {
     const [user, setUser] = useState<UserSchema | null>(null);
@@ -41,7 +39,6 @@ function App() {
     }, []);
 
     const logout = useCallback(() => {
-        localStorage.removeItem("access_token");
         setUser(null);
     }, []);
 

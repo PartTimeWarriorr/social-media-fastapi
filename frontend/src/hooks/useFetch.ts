@@ -13,12 +13,6 @@ const useFetch = <T>(request: () => Promise<T>): UseFetchResult<T> => {
     const [error, setError] = useState<Error | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const requestHeaders = new Headers();
-    const accessToken = localStorage.getItem("access_token");
-    if (accessToken) {
-        requestHeaders.set("Authorization", `Bearer ${accessToken}`);
-    }
-
     useEffect(() => {
         const fetchFunction = async () => {
             setLoading(true);

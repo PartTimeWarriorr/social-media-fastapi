@@ -29,7 +29,7 @@ const NotificationTab = () => {
         }, options);
 
         const elements = document.querySelectorAll("[data-notification-id]");
-        const unreadIds = new Set(notifications.filter((n) => !n.seen).map((n) => String(n.id)));
+        const unreadIds = new Set(notifications.filter((n) => !n.seen_at).map((n) => String(n.id)));
 
         elements.forEach((elem) => {
             const id = elem.getAttribute("data-notification-id");

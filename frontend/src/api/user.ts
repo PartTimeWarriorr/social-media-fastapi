@@ -8,15 +8,13 @@ export const getUserPictureUrl = (id: number) => {
 };
 
 export const getUserById = (id: number) => {
-    return apiRequest<UserSchema>(`/user/${id}`, {
-        requireAuth: false,
-    });
+    return apiRequest<UserSchema>(`/user/${id}`, {});
 };
 
 export const updateUser = (id: number, data: UserUpdateSchema) => {
     return apiRequest(`/user/${id}`, {
         method: "PATCH",
-        requireAuth: true,
+
         body: data,
     });
 };
@@ -24,7 +22,7 @@ export const updateUser = (id: number, data: UserUpdateSchema) => {
 export const updateUserPicture = (id: number, data: FormData) => {
     return apiRequest(`/user/${id}/picture`, {
         method: "PATCH",
-        requireAuth: true,
+
         body: data,
     });
 };
@@ -32,37 +30,27 @@ export const updateUserPicture = (id: number, data: FormData) => {
 export const deleteUserPicture = (id: number) => {
     return apiRequest(`/user/${id}/picture`, {
         method: "DELETE",
-        requireAuth: true,
     });
 };
 
 export const deleteUser = (id: number) => {
     return apiRequest(`/user/${id}`, {
         method: "DELETE",
-        requireAuth: true,
     });
 };
 
 export const getUsers = (query: string, page: number = 1, limit: number = 20) => {
-    return apiRequest<UserSchema[]>(`/user?search=${query}&page=${page}&limit=${limit}`, {
-        requireAuth: false,
-    });
+    return apiRequest<UserSchema[]>(`/user?search=${query}&page=${page}&limit=${limit}`, {});
 };
 
 export const getUserPosts = (id: number, page: number = 1, limit: number = 20) => {
-    return apiRequest<PostSchema[]>(`/user/${id}/posts?page=${page}&limit=${limit}`, {
-        requireAuth: false,
-    });
+    return apiRequest<PostSchema[]>(`/user/${id}/posts?page=${page}&limit=${limit}`, {});
 };
 
 export const getUserSurveys = (id: number, page: number = 1, limit: number = 20) => {
-    return apiRequest<SurveySchema[]>(`/user/${id}/surveys?page=${page}&limit=${limit}`, {
-        requireAuth: false,
-    });
+    return apiRequest<SurveySchema[]>(`/user/${id}/surveys?page=${page}&limit=${limit}`, {});
 };
 
 export const getUserStats = (id: number) => {
-    return apiRequest<UserStatsSchema>(`/user/${id}/stats`, {
-        requireAuth: false,
-    });
+    return apiRequest<UserStatsSchema>(`/user/${id}/stats`, {});
 };

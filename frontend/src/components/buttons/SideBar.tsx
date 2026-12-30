@@ -11,6 +11,7 @@ import { IoHomeSharp } from "react-icons/io5";
 import { IoMdNotifications } from "react-icons/io";
 import { MdGroup } from "react-icons/md";
 import { hasUnseenNotifications } from "@/api/notifications";
+import apiLogout from "@/auth/logout";
 
 const SideBar = () => {
     const { user, logout, socket } = useContext(AppContext)!;
@@ -39,8 +40,10 @@ const SideBar = () => {
             const result = await hasUnseenNotifications();
             setHasNotif(result);
         };
-        fetchRequest();
-    }, [location]);
+        if (user) {
+            fetchRequest();
+        }
+    }, [location, user]);
 
     const navigate = useNavigate();
     return (
@@ -107,7 +110,14 @@ const SideBar = () => {
                     </>
                 )}
                 {user !== null && (
-                    <Button mt="auto" onClick={logout}>
+                    <Button
+                        mt="auto"
+                        onClick={async () => {
+                            logout();
+                            await apiLogout();
+                            navigate("/");
+                        }}
+                    >
                         Logout
                     </Button>
                 )}

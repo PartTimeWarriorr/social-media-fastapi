@@ -8,9 +8,7 @@ export const getPostPictureUrl = (id: number) => {
 };
 
 export const getPostById = (id: number) => {
-    return apiRequest<PostSchema>(`/post/${id}`, {
-        requireAuth: true,
-    });
+    return apiRequest<PostSchema>(`/post/${id}`, {});
 };
 
 // Post
@@ -18,7 +16,6 @@ export const createPost = (data: FormData) => {
     return apiRequest<PostSchema>("/post/", {
         method: "POST",
         body: data,
-        requireAuth: true,
     });
 };
 
@@ -26,19 +23,15 @@ export const updatePost = (id: number, data: { content: string }) => {
     return apiRequest<PostSchema>(`/post/${id}`, {
         method: "PATCH",
         body: data,
-        requireAuth: true,
     });
 };
 
 export const deletePost = (id: number) => {
     return apiRequest<void>(`/post/${id}`, {
         method: "DELETE",
-        requireAuth: true,
     });
 };
 
 export const getPublicPosts = (page: number = 1, limit: number = 20) => {
-    return apiRequest<PostSchema[]>(`/post?page=${page}&limit=${limit}`, {
-        requireAuth: false,
-    });
+    return apiRequest<PostSchema[]>(`/post?page=${page}&limit=${limit}`, {});
 };
