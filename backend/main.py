@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 
 from app.db import create_tables, delete_tables, dispose  # noqa: F401
@@ -9,6 +10,7 @@ from app.routers.post import post_router
 from app.routers.socket import socket_router
 from app.routers.survey import survey_router
 from app.routers.user import user_router
+from app.tasks import notification_cleanup_task
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -19,7 +21,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    await delete_tables()
+    task = asyncio.create_task(notification_cleanup_task())
+    # await delete_tables()
     await dispose()
     await create_tables()
 
@@ -30,6 +33,13 @@ async def lifespan(_app: FastAPI):
     # await create_posts()
 
     yield
+
+    task.cancel()
+
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
 
 
 app = FastAPI(lifespan=lifespan)

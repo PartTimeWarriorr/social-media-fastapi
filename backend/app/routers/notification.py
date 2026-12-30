@@ -5,7 +5,7 @@ from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
 from app.models import Group, Notification, User
 from app.pagination import PaginationParams
-from app.queries import has_unread_notifications
+from app.queries import cleanup_notifications, has_unread_notifications
 from app.schemas.notification import (
     NotificationResponse,
     ReadNotificationsRequest,
@@ -69,21 +69,16 @@ async def read_notification_batch(
     db: AsyncDatabaseDependency,
     notification_data: ReadNotificationsRequest,
 ):
-    read_list: list[int] = []
-    for n_id in notification_data.pending_ids:
-        result = await db.execute(select(Notification).where(Notification.id == n_id))
-        notification = result.scalars().first()
+    result = await db.execute(
+        update(Notification)
+        .where(
+            Notification.id.in_(notification_data.pending_ids),
+            Notification.recipient_id == current_user.id,
+        )
+        .values(seen_at=datetime.now(UTC))
+        .returning(Notification.id)
+    )
+    await db.commit()
+    read_ids = result.scalars().all()
 
-        if notification is not None:
-            await db.execute(
-                update(Notification)
-                .where(
-                    Notification.id == n_id,
-                    Notification.recipient_id == current_user.id,
-                )
-                .values(seen_at=datetime.now(UTC))
-            )
-            await db.commit()
-            read_list.append(n_id)
-
-    return ReadNotificationsResponse(read_ids=read_list)
+    return ReadNotificationsResponse(read_ids=list(read_ids))

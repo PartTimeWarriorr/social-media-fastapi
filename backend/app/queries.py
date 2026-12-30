@@ -1,9 +1,12 @@
+from datetime import UTC, datetime, timedelta
+
+from app.config import settings
 from app.connection_manager import manager
 from app.models import Group, GroupMember, Notification, Post, Survey, User
 from app.pagination import PaginationParams
 from app.schemas.notification import NotificationResponse
 from app.types import NotificationType, Visibility
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -195,3 +198,13 @@ async def get_notifications(db: AsyncSession, recipient_id: int):
     notifications = result.scalars().all()
 
     return notifications
+
+
+async def cleanup_notifications(db: AsyncSession):
+    cutoff_date = datetime.now(UTC) - timedelta(
+        days=settings.seen_notification_lifespan_days
+    )
+
+    await db.execute(delete(Notification).where(Notification.seen_at <= cutoff_date))
+
+    await db.commit()
