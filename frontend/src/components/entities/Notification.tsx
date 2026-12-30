@@ -1,5 +1,5 @@
 import type { NotificationSchema } from "@/types/NotificationSchemas";
-import { HStack, Text } from "@chakra-ui/react";
+import { Text } from "@chakra-ui/react";
 import { Link as ChakraLink } from "@chakra-ui/react";
 import { Link as ReactLink } from "react-router";
 

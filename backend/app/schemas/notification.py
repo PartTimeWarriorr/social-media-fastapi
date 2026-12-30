@@ -9,7 +9,7 @@ class NotificationResponse(BaseModel):
     id: int
     recipient_id: int
     created_at: datetime
-    seen: bool
+    seen_at: datetime | None
     sender_id: int | None
     sender_name: str | None
     entity_id: int | None

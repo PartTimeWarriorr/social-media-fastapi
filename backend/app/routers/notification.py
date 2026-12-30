@@ -1,3 +1,4 @@
+from datetime import UTC, datetime
 from typing import Annotated
 
 from app.auth import get_current_user
@@ -11,7 +12,7 @@ from app.schemas.notification import (
     ReadNotificationsResponse,
 )
 from app.schemas.user import UserPrivate
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends
 from sqlalchemy import select, update
 
 notification_router = APIRouter(prefix="/notification", tags=["notification"])
@@ -80,7 +81,7 @@ async def read_notification_batch(
                     Notification.id == n_id,
                     Notification.recipient_id == current_user.id,
                 )
-                .values(seen=True)
+                .values(seen_at=datetime.now(UTC))
             )
             await db.commit()
             read_list.append(n_id)

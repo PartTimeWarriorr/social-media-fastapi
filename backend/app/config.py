@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     token_expires_default_minutes: int = 30
     db_url: str
     admin_pass: SecretStr
+    seen_notification_lifespan_days: int = 7
 
 
 settings = Settings()

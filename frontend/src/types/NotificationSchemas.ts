@@ -2,7 +2,7 @@ type BaseNotification = {
     id: number;
     recipient_id: number;
     created_at: string;
-    seen: boolean;
+    seen_at?: string;
 };
 
 export type NotificationSchema =
@@ -25,3 +25,7 @@ export type NotificationSchema =
           group_name: string;
           notification_type: "added_to_group";
       });
+
+// TODO: Replace seen column of notifs with seen_at because seen is redundant if i have both and I need seen_at for the deletion backgroun task
+// TODO: E-mail validation
+// TODO: Registration page

@@ -132,7 +132,7 @@ async def insert_notification(
         survey_id=survey_id,
         group_id=group_id,
         type=notification_type,
-        seen=False,
+        seen_at=None,
     )
     db.add(new_notification)
     await db.commit()
@@ -180,7 +180,7 @@ async def create_notification(
 
 async def has_unread_notifications(db: AsyncSession, recipient_id: int) -> bool:
     query = select(Notification).where(
-        Notification.recipient_id == recipient_id, Notification.seen.is_(False)
+        Notification.recipient_id == recipient_id, Notification.seen_at.is_(None)
     )
     result = await db.execute(query)
     notifications = result.scalars().all()

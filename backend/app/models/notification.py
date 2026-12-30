@@ -25,7 +25,10 @@ class Notification(Base):
     group_id: Mapped[int | None] = mapped_column(
         ForeignKey("group.id", ondelete="CASCADE"), nullable=True
     )
-    seen: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    seen_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), default=None
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )
