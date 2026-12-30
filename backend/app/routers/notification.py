@@ -5,10 +5,14 @@ from app.db import AsyncDatabaseDependency
 from app.models import Group, Notification, User
 from app.pagination import PaginationParams
 from app.queries import has_unread_notifications
-from app.schemas.notification import NotificationResponse
+from app.schemas.notification import (
+    NotificationResponse,
+    ReadNotificationsRequest,
+    ReadNotificationsResponse,
+)
 from app.schemas.user import UserPrivate
-from fastapi import APIRouter, Depends
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, status
+from sqlalchemy import select, update
 
 notification_router = APIRouter(prefix="/notification", tags=["notification"])
 
@@ -56,3 +60,29 @@ async def has_unread(
 ):
     result = await has_unread_notifications(db, current_user.id)
     return result
+
+
+@notification_router.patch("/read", response_model=ReadNotificationsResponse)
+async def read_notification_batch(
+    current_user: Annotated[UserPrivate, Depends(get_current_user)],
+    db: AsyncDatabaseDependency,
+    notification_data: ReadNotificationsRequest,
+):
+    read_list: list[int] = []
+    for n_id in notification_data.pending_ids:
+        result = await db.execute(select(Notification).where(Notification.id == n_id))
+        notification = result.scalars().first()
+
+        if notification is not None:
+            await db.execute(
+                update(Notification)
+                .where(
+                    Notification.id == n_id,
+                    Notification.recipient_id == current_user.id,
+                )
+                .values(seen=True)
+            )
+            await db.commit()
+            read_list.append(n_id)
+
+    return ReadNotificationsResponse(read_ids=read_list)

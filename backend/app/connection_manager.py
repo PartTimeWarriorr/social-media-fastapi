@@ -17,11 +17,13 @@ class ConnectionManager:
 
     async def send_message(self, message: str, id: int):
         websocket = self.active_connections.get(id)
-        await websocket.send_text(message)
+        if websocket is not None:
+            await websocket.send_text(message)
 
     async def send_notification(self, notification: NotificationResponse, id: int):
         websocket = self.active_connections.get(id)
-        await websocket.send_json(notification.model_dump(mode="json"))
+        if websocket is not None:
+            await websocket.send_json(notification.model_dump(mode="json"))
 
 
 manager = ConnectionManager()

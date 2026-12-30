@@ -18,12 +18,6 @@ function App() {
             const userData = await getMe();
             setUser(userData);
             socket.current = new WebSocket(`ws://localhost:8000/ws/${userData?.id}/notifications`);
-            // socket.current.onmessage = (m) => {
-            //     const data: NotificationSchema = JSON.parse(m.data);
-
-            //     console.log(data);
-            //     console.log(formatNotification(data));
-            // };
         } catch (err) {
             console.error(err);
             setUser(null);
@@ -35,6 +29,9 @@ function App() {
             try {
                 const userData = await getMe();
                 setUser(userData);
+                socket.current = new WebSocket(
+                    `ws://localhost:8000/ws/${userData?.id}/notifications`,
+                );
             } catch (err) {
                 console.error(err);
                 setUser(null);

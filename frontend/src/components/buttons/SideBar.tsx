@@ -1,7 +1,7 @@
 import AppContext from "@/AppContext";
 import { Avatar, Box, Button, HStack, Text, VStack } from "@chakra-ui/react";
 import { useContext, useEffect, useState } from "react";
-import { useNavigate } from "react-router";
+import { useLocation, useNavigate } from "react-router";
 import CreatePostButton from "./CreatePostButton";
 import CreateSurveyButton from "./CreateSurveyButton";
 import CreateGroupButton from "./CreateGroupButton";
@@ -15,6 +15,7 @@ import { hasUnseenNotifications } from "@/api/notifications";
 const SideBar = () => {
     const { user, logout, socket } = useContext(AppContext)!;
     const [hasNotif, setHasNotif] = useState(false);
+    const location = useLocation();
 
     if (socket.current) {
         socket.current.addEventListener("message", () => {
@@ -23,12 +24,23 @@ const SideBar = () => {
     }
 
     useEffect(() => {
+        const ws = socket.current;
+        if (!ws) return;
+
+        const handleMessage = () => setHasNotif(true);
+        ws.addEventListener("message", handleMessage);
+        return () => {
+            ws.removeEventListener("message", handleMessage);
+        };
+    }, [socket]);
+
+    useEffect(() => {
         const fetchRequest = async () => {
             const result = await hasUnseenNotifications();
-            if (result) setHasNotif(result);
+            setHasNotif(result);
         };
         fetchRequest();
-    }, []);
+    }, [location]);
 
     const navigate = useNavigate();
     return (
@@ -63,7 +75,24 @@ const SideBar = () => {
                     <>
                         <SideBarNavButton icon={<MdGroup />} text={"My Groups"} to={"/my-groups"} />
                         <SideBarNavButton
-                            icon={<IoMdNotifications />}
+                            icon={
+                                <Box position="relative" display="inline-flex">
+                                    <IoMdNotifications />
+
+                                    {hasNotif && (
+                                        <Box
+                                            position="absolute"
+                                            top="-4px"
+                                            right="-5px"
+                                            w="11px"
+                                            h="11px"
+                                            bg="red.500"
+                                            border="2px solid white"
+                                            borderRadius="full"
+                                        />
+                                    )}
+                                </Box>
+                            }
                             text={"Notifications"}
                             to={"/notifications"}
                             color={hasNotif ? "green" : undefined}

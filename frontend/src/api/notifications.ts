@@ -12,3 +12,11 @@ export const hasUnseenNotifications = () => {
         requireAuth: true,
     });
 };
+
+export const readNotifications = (data: { pending_ids: number[] }) => {
+    return apiRequest<number[]>(`/notification/read`, {
+        body: data,
+        requireAuth: true,
+        method: "PATCH",
+    });
+};

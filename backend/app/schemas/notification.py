@@ -15,3 +15,11 @@ class NotificationResponse(BaseModel):
     entity_id: int | None
     group_name: str | None
     notification_type: NotificationType
+
+
+class ReadNotificationsRequest(BaseModel):
+    pending_ids: list[int]
+
+
+class ReadNotificationsResponse(BaseModel):
+    read_ids: list[int]
