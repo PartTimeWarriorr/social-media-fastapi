@@ -56,3 +56,11 @@ def delete_image(filename: str | None, image_type: ImageType) -> None:
     filepath = IMAGE_SETTINGS[image_type].path / filename
     if filepath.exists():
         filepath.unlink()
+
+
+async def cleanup_all_images():
+    media_folder = Path("media")
+    for subfolder in media_folder.iterdir():
+        for file_path in subfolder.iterdir():
+            if file_path.exists():
+                file_path.unlink()

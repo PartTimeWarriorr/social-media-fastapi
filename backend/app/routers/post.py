@@ -19,7 +19,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ..auth import get_current_user, get_current_user_optional
 from ..db import AsyncDatabaseDependency
-from ..image_utils import ImageType, process_image
+from ..image_utils import ImageType, delete_image, process_image
 from ..models.comment import Comment
 from ..models.post import Post
 from ..pagination import PaginationParams
@@ -168,6 +168,9 @@ async def delete_post(
 
     await db.delete(post)
     await db.commit()
+    await run_in_threadpool(
+        delete_image, filename=post.image_file, image_type=ImageType.POST_IMAGE
+    )
 
 
 @post_router.get("/{post_id}/comments", response_model=list[CommentResponse])

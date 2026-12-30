@@ -4,7 +4,7 @@ from typing import Annotated
 from app.auth import get_current_user
 from app.db import AsyncDatabaseDependency
 from app.filtering import FilteringParams
-from app.image_utils import ImageType, process_image
+from app.image_utils import ImageType, delete_image, process_image
 from app.models import Group, GroupMember, Post, Survey
 from app.models.user import User
 from app.pagination import PaginationParams
@@ -231,6 +231,9 @@ async def delete_group(
 
     await db.delete(group)
     await db.commit()
+    await run_in_threadpool(
+        delete_image, filename=group.image_file, image_type=ImageType.GROUP_PIC
+    )
 
 
 @group_router.get("/{group_id}/members", response_model=list[UserPublicMember])
